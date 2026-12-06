@@ -1,0 +1,16 @@
+{
+  "name": "aar",
+  "owner": {
+    "name": "AAR contributors"
+  },
+  "plugins": [
+    {
+      "name": "aar",
+      "source": "./plugin",
+      "description": "Adaptive Agent Runtime",
+      "license": "Apache-2.0",
+      "version": "1.2.0"
+    }
+  ],
+  "description": "Adaptive Agent Runtime: adaptive agent orchestration for Claude Code"
+}

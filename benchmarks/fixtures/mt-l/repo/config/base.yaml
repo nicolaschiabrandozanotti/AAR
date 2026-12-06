@@ -1,0 +1,17 @@
+# Base configuration shared by every environment.
+# Layering and precedence: see billing/config.py.
+include: [plans.yaml, channels.yaml, regions.yaml]
+vip:
+  max_discount_pct: 25
+  min_order_total: 50
+flags:
+  vip_pricing: true
+  vip_bundle_pricing: true
+  vip_campaign_stack: true
+  vip_loyalty_sync: false
+  vip_on_cart: true
+  vip_on_renewal: true
+  vip_partner_channel: false
+  vip_support_override: true
+  vip_wholesale_terms: true
+rounding: half_up

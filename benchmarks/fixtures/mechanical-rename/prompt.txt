@@ -1,0 +1,1 @@
+Renombra la función `get_usr` a `get_user` en todo el repo (definición y usos). No cambies nada más.

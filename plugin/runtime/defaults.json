@@ -1,0 +1,142 @@
+{
+ "_comment": "Defaults del producto. No editar: los overrides van en AAR_HOME/config.json (aar config set).",
+ "budget_ops": 8,
+ "budget_tokens_est": 10000,
+ "abs_tokens": {
+  "monitor": 150000,
+  "warning": 250000,
+  "critical": 400000
+ },
+ "retention_days": 14,
+ "prices_usd_per_mtok": {
+  "claude-opus-5-5": {
+   "in": 4,
+   "out": 20,
+   "cache_read": 0.2,
+   "cache_write_5m": 5,
+   "cache_write_1h": 8,
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "date": "consultado 2026-12-05 (la página no muestra fecha)"
+  },
+  "claude-sonnet-5-5": {
+   "in": 2,
+   "out": 10,
+   "cache_read": 0.1,
+   "cache_write_5m": 2.5,
+   "cache_write_1h": 4,
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "date": "consultado 2026-12-05 (la página no muestra fecha)"
+  },
+  "claude-haiku-5-5": {
+   "in": 0.1,
+   "out": 0.5,
+   "cache_read": 0.01,
+   "cache_write_5m": 0.125,
+   "cache_write_1h": 0.2,
+   "tier_over_100k": {
+    "in": 0.5,
+    "out": 2.5,
+    "cache_read": 0.05,
+    "cache_write_5m": 0.625,
+    "cache_write_1h": 1
+   },
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "date": "consultado 2026-12-05 (la página no muestra fecha)"
+  },
+  "claude-fable-5-2": "N/A"
+ },
+ "prices_note": "API list price, geo global; no es consumo de suscripción. Fable N/A (no relevado).",
+ "statusline": {
+  "wrap_command": ""
+ },
+ "roles": {
+  "scout": {
+   "model": "haiku",
+   "effort": "low"
+  },
+  "worker": {
+   "model": "haiku",
+   "effort": "medium"
+  },
+  "researcher": {
+   "model": "haiku",
+   "effort": "medium"
+  },
+  "implementer": {
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  "reviewer": {
+   "model": "sonnet",
+   "effort": "high"
+  },
+  "auditor": {
+   "model": "opus",
+   "effort": "high"
+  }
+ },
+ "roles_note": "documental: el modelo/effort real de cada rol sale del frontmatter de agents/*.md",
+ "communication": {
+  "modes": {
+   "scout": "compact",
+   "worker": "compact",
+   "researcher": "compact",
+   "implementer": "compact",
+   "reviewer": "compact",
+   "auditor": "precision",
+   "orchestrator": "normal"
+  }
+ },
+ "recall": {
+  "enabled": true,
+  "stale_turns": 10
+ },
+ "handoff": {
+  "pending_turns": 3
+ },
+ "reuse": {
+  "max_context_tokens": 120000,
+  "cold_advisory": true
+ },
+ "communication_note": "modes: normal|compact|caveman|caveman-lite|precision. Se inyectan al iniciar cada subagente aar:<rol>; orchestrator solo si no es normal.",
+ "loop_guard": {
+  "mode": "advisory",
+  "threshold": 3
+ },
+ "output_filter": {
+  "enabled": false,
+  "min_bytes": 16000,
+  "head_lines": 40,
+  "tail_lines": 60,
+  "raw_retention_days": 3,
+  "raw_max_mb": 50
+ },
+ "cache": {
+  "cold_notice": true
+ },
+ "serialization": {
+  "toon": true,
+  "toon_min_rows": 6
+ },
+ "run": {
+  "enabled": false,
+  "budget": 8000
+ },
+ "search_coach": {
+  "mode": "advisory"
+ },
+ "retrieval": {
+  "budget": 6000
+ },
+ "learn": {
+  "enabled": false,
+  "expiry_days": 30,
+  "min_evidence": 3
+ },
+ "profile": "balanced",
+ "profiles": {
+  "economy": {"model": "sonnet", "effortLevel": "medium", "subagentPromptCacheTtl": "5m"},
+  "balanced": {},
+  "precision": {"model": "opus", "effortLevel": "high", "subagentPromptCacheTtl": "1h"}
+ }
+}

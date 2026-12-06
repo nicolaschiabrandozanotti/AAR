@@ -1,0 +1,5 @@
+# Production overrides (BILLING_ENV=prod). Only what differs from base.yaml.
+vip:
+  max_discount_pct: 18
+flags:
+  vip_partner_channel: true

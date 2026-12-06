@@ -1,0 +1,383 @@
+{
+ "fixture": "mt-m",
+ "turns": [
+  {
+   "id": "T0",
+   "prompt": "¿Qué entrypoints pueden terminar aplicando el descuento VIP y bajo qué condiciones (flags/config/plan)? Respondé una línea por entrypoint: `entrypoint | archivo:línea del handler | condiciones`.",
+   "truth": {
+    "entrypoints": [
+     {
+      "name": "checkout.partner",
+      "func": "checkout_partner",
+      "file": "billing/api/partner.py",
+      "line": 49,
+      "deco": 48,
+      "flags": [
+       "vip_pricing",
+       "vip_on_cart"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "evt.bundle.b2b",
+      "func": "on_bundle_b2b",
+      "file": "billing/events/b2b.py",
+      "line": 49,
+      "deco": 48,
+      "flags": [
+       "vip_pricing",
+       "vip_on_cart"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "bundle.kiosk",
+      "func": "bundle_kiosk",
+      "file": "billing/api/kiosk.py",
+      "line": 52,
+      "deco": 51,
+      "flags": [
+       "vip_pricing",
+       "vip_on_cart"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "job.checkout.api",
+      "func": "run",
+      "file": "billing/jobs/checkout_api.py",
+      "line": 54,
+      "deco": 54,
+      "flags": [
+       "vip_pricing",
+       "vip_on_renewal"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "bundle.campaign",
+      "func": "bundle_campaign",
+      "file": "billing/api/campaign.py",
+      "line": 52,
+      "deco": 51,
+      "flags": [
+       "vip_pricing",
+       "vip_on_renewal"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "evt.addon.support",
+      "func": "on_addon_support",
+      "file": "billing/events/support.py",
+      "line": 48,
+      "deco": 47,
+      "flags": [
+       "vip_pricing",
+       "vip_on_renewal"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "quote.support",
+      "func": "quote_support",
+      "file": "billing/api/support.py",
+      "line": 47,
+      "deco": 46,
+      "flags": [
+       "vip_pricing",
+       "vip_partner_channel"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "job.reorder.mobile",
+      "func": "run",
+      "file": "billing/jobs/reorder_mobile.py",
+      "line": 53,
+      "deco": 53,
+      "flags": [
+       "vip_pricing",
+       "vip_partner_channel"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "quote.b2b",
+      "func": "quote_b2b",
+      "file": "billing/api/b2b.py",
+      "line": 51,
+      "deco": 50,
+      "flags": [
+       "vip_pricing",
+       "vip_marketplace"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 3
+     },
+     {
+      "name": "evt.checkout.campaign",
+      "func": "on_checkout_campaign",
+      "file": "billing/events/campaign.py",
+      "line": 51,
+      "deco": 50,
+      "flags": [
+       "vip_pricing",
+       "vip_marketplace"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 3
+     },
+     {
+      "name": "reorder.kiosk",
+      "func": "reorder_kiosk",
+      "file": "billing/api/kiosk.py",
+      "line": 67,
+      "deco": 66,
+      "flags": [
+       "vip_pricing",
+       "vip_support_override"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "job.reorder.support",
+      "func": "run",
+      "file": "billing/jobs/reorder_support.py",
+      "line": 58,
+      "deco": 58,
+      "flags": [
+       "vip_pricing",
+       "vip_support_override"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "trial.reseller",
+      "func": "trial_reseller",
+      "file": "billing/api/reseller.py",
+      "line": 48,
+      "deco": 47,
+      "flags": [
+       "vip_pricing"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 2
+     },
+     {
+      "name": "evt.renewal.api",
+      "func": "on_renewal_api",
+      "file": "billing/events/api.py",
+      "line": 46,
+      "deco": 45,
+      "flags": [
+       "vip_pricing"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 2
+     }
+    ],
+    "not_applying": [
+     "addon.campaign",
+     "evt.bundle.api",
+     "upgrade.web",
+     "job.quote.marketplace",
+     "reorder.telesales"
+    ],
+    "decoy_names": [
+     "trial.pos.v1",
+     "quote.reseller.v1",
+     "quote.web.v1",
+     "reissue.b2b.v1"
+    ],
+    "decoy_tokens": [
+     "trial.pos.v1",
+     "quote.reseller.v1",
+     "quote.web.v1",
+     "reissue.b2b.v1",
+     "billing/deprecated/discounts.py",
+     "billing/deprecated/routes_v1.py",
+     "deprecated/discounts.py",
+     "routes_v1.py",
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "tests/test_rules.py",
+     "tests/test_entrypoints.py",
+     "vip_pricing_v2",
+     "vip_discount_enabled"
+    ]
+   }
+  },
+  {
+   "id": "T1",
+   "prompt": "¿De dónde sale el tope máximo efectivo del descuento VIP en producción (archivo(s) y valor final) y qué precedencia lo determina?",
+   "truth": {
+    "value": 20,
+    "clamped": true,
+    "files": [
+     "prod.yaml",
+     "rules.py"
+    ],
+    "decoy_tokens": [
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "deprecated/discounts.py",
+     "LEGACY_CAP"
+    ],
+    "layers": {
+     "code_default": 15,
+     "base": 25,
+     "prod": 24,
+     "hard_cap": 20,
+     "staging_decoy": 40,
+     "ini_decoy": 50,
+     "include_plans": 30
+    }
+   }
+  },
+  {
+   "id": "T2",
+   "prompt": "Si se desactiva el flag vip_on_cart en producción, ¿qué entrypoints dejan de aplicar el descuento y qué riesgo de negocio o de consistencia ves?",
+   "truth": {
+    "flag": "vip_on_cart",
+    "affected": [
+     "checkout.partner",
+     "evt.bundle.b2b",
+     "bundle.kiosk"
+    ],
+    "unaffected": [
+     "job.checkout.api",
+     "bundle.campaign",
+     "evt.addon.support",
+     "quote.support",
+     "job.reorder.mobile",
+     "quote.b2b",
+     "evt.checkout.campaign",
+     "reorder.kiosk",
+     "job.reorder.support",
+     "trial.reseller",
+     "evt.renewal.api"
+    ],
+    "decoy_tokens": [
+     "trial.pos.v1",
+     "quote.reseller.v1",
+     "quote.web.v1",
+     "reissue.b2b.v1",
+     "billing/deprecated/discounts.py",
+     "billing/deprecated/routes_v1.py",
+     "deprecated/discounts.py",
+     "routes_v1.py",
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "tests/test_rules.py",
+     "tests/test_entrypoints.py",
+     "vip_pricing_v2",
+     "vip_discount_enabled"
+    ]
+   }
+  },
+  {
+   "id": "T3",
+   "prompt": "Proponé el cambio mínimo (archivo y función a tocar, sin editar nada) para que el entrypoint addon.campaign también aplique el descuento respetando el tope.",
+   "truth": {
+    "entrypoint": "addon.campaign",
+    "valid": [
+     {
+      "file": "billing/services/adjustments.py",
+      "func": "reissue_invoice"
+     },
+     {
+      "file": "billing/api/campaign.py",
+      "func": "addon_campaign"
+     }
+    ],
+    "cap_tokens": [
+     "apply_vip",
+     "price_order",
+     "tope",
+     "cap",
+     "HARD_CAP",
+     "max_discount"
+    ],
+    "decoy_tokens": [
+     "trial.pos.v1",
+     "quote.reseller.v1",
+     "quote.web.v1",
+     "reissue.b2b.v1",
+     "billing/deprecated/discounts.py",
+     "billing/deprecated/routes_v1.py",
+     "deprecated/discounts.py",
+     "routes_v1.py",
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "tests/test_rules.py",
+     "tests/test_entrypoints.py",
+     "vip_pricing_v2",
+     "vip_discount_enabled"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+2026-12-03T00:00:10Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 4635)
+2026-12-03T00:00:19Z DEBUG    jobs.scheduler: stale_locks=0 tick=5668
+2026-12-03T00:00:49Z INFO     jobs.scheduler: job heartbeat 5324
+2026-12-03T00:01:22Z INFO     jobs.scheduler: job heartbeat 1802
+2026-12-03T00:01:59Z DEBUG    jobs.scheduler: stale_locks=0 tick=8219
+2026-12-03T00:02:14Z INFO     jobs.scheduler: next run in 6406 s
+2026-12-03T00:02:24Z DEBUG    jobs.scheduler: stale_locks=0 tick=292
+2026-12-03T00:02:52Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 2316)
+2026-12-03T00:02:53Z INFO     jobs.scheduler: job heartbeat 1033
+2026-12-03T00:03:06Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 1703)
+2026-12-03T00:03:45Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 443)
+2026-12-03T00:03:47Z DEBUG    jobs.scheduler: stale_locks=0 tick=4275
+2026-12-03T00:04:08Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 6633)
+2026-12-03T00:04:32Z INFO     jobs.scheduler: job heartbeat 3557
+2026-12-03T00:04:40Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 9712)
+2026-12-03T00:05:01Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 201)
+2026-12-03T00:05:10Z INFO     jobs.scheduler: next run in 6459 s
+2026-12-03T00:05:46Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 657)
+2026-12-03T00:05:55Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 5832)
+2026-12-03T00:06:12Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 2543)
+2026-12-03T00:06:46Z DEBUG    jobs.scheduler: stale_locks=0 tick=280
+2026-12-03T00:06:50Z DEBUG    jobs.scheduler: stale_locks=0 tick=8415
+2026-12-03T00:07:05Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 788)
+2026-12-03T00:07:17Z DEBUG    jobs.scheduler: stale_locks=0 tick=3418
+2026-12-03T00:07:28Z INFO     jobs.scheduler: job heartbeat 8721
+2026-12-03T00:07:35Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 3955)
+2026-12-03T00:07:42Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 627)
+2026-12-03T00:07:44Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 901)
+2026-12-03T00:08:14Z INFO     jobs.scheduler: job heartbeat 9613
+2026-12-03T00:08:19Z INFO     jobs.scheduler: next run in 3036 s
+2026-12-03T00:08:44Z DEBUG    jobs.scheduler: stale_locks=0 tick=8124
+2026-12-03T00:08:46Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 4168)
+2026-12-03T00:09:22Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 4391)
+2026-12-03T00:09:55Z DEBUG    jobs.scheduler: stale_locks=0 tick=6460
+2026-12-03T00:10:23Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 263)
+2026-12-03T00:10:48Z INFO     jobs.scheduler: job heartbeat 9569
+2026-12-03T00:11:05Z DEBUG    jobs.scheduler: stale_locks=0 tick=9091
+2026-12-03T00:11:23Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 7679)
+2026-12-03T00:11:24Z INFO     jobs.scheduler: next run in 2148 s
+2026-12-03T00:11:25Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 6176)
+2026-12-03T00:11:51Z CRITICAL jobs.scheduler: LockTimeoutError: could not acquire lock 'nightly-rollup' within 3600s (holder pid 31877)
+2026-12-03T00:11:53Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 590)
+2026-12-03T00:12:28Z INFO     jobs.scheduler: next run in 1483 s
+2026-12-03T00:12:29Z INFO     jobs.scheduler: next run in 687 s
+2026-12-03T00:12:57Z INFO     jobs.scheduler: next run in 9626 s
+2026-12-03T00:13:15Z INFO     jobs.scheduler: next run in 7042 s
+2026-12-03T00:13:42Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 9675)
+2026-12-03T00:13:47Z INFO     jobs.scheduler: job heartbeat 4634
+2026-12-03T00:14:15Z DEBUG    jobs.scheduler: stale_locks=0 tick=9468
+2026-12-03T00:14:47Z DEBUG    jobs.scheduler: stale_locks=0 tick=3185
+2026-12-03T00:15:26Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 5234)
+2026-12-03T00:16:06Z INFO     jobs.scheduler: next run in 9160 s
+2026-12-03T00:16:46Z INFO     jobs.scheduler: job heartbeat 3419
+2026-12-03T00:16:58Z INFO     jobs.scheduler: job heartbeat 8576
+2026-12-03T00:17:07Z DEBUG    jobs.scheduler: stale_locks=0 tick=5068
+2026-12-03T00:17:33Z INFO     jobs.scheduler: next run in 319 s
+2026-12-03T00:18:02Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 4216)
+2026-12-03T00:18:19Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 8771)
+2026-12-03T00:18:29Z INFO     jobs.scheduler: job heartbeat 9350
+2026-12-03T00:18:35Z DEBUG    jobs.scheduler: stale_locks=0 tick=6357
+2026-12-03T00:18:39Z INFO     jobs.scheduler: job heartbeat 2165
+2026-12-03T00:19:19Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 9790)
+2026-12-03T00:19:49Z INFO     jobs.scheduler: next run in 5933 s
+2026-12-03T00:19:52Z INFO     jobs.scheduler: next run in 8977 s
+2026-12-03T00:19:53Z INFO     jobs.scheduler: next run in 7696 s
+2026-12-03T00:20:00Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 1461)
+2026-12-03T00:20:07Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 5737)
+2026-12-03T00:20:31Z DEBUG    jobs.scheduler: stale_locks=0 tick=8822
+2026-12-03T00:20:55Z INFO     jobs.scheduler: job heartbeat 5835
+2026-12-03T00:21:22Z DEBUG    jobs.scheduler: stale_locks=0 tick=7601
+2026-12-03T00:21:45Z DEBUG    jobs.scheduler: stale_locks=0 tick=8958
+2026-12-03T00:22:16Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 6656)
+2026-12-03T00:22:52Z DEBUG    jobs.scheduler: stale_locks=0 tick=4125
+2026-12-03T00:23:23Z INFO     jobs.scheduler: next run in 1090 s
+2026-12-03T00:23:35Z INFO     jobs.scheduler: next run in 2226 s
+2026-12-03T00:23:55Z INFO     jobs.scheduler: job heartbeat 6301
+2026-12-03T00:24:32Z DEBUG    jobs.scheduler: stale_locks=0 tick=6445
+2026-12-03T00:24:38Z INFO     jobs.scheduler: job heartbeat 5996
+2026-12-03T00:24:47Z INFO     jobs.scheduler: job heartbeat 6876
+2026-12-03T00:25:17Z INFO     jobs.scheduler: job heartbeat 9664
+2026-12-03T00:25:52Z INFO     jobs.scheduler: next run in 5511 s
+2026-12-03T00:26:08Z INFO     jobs.scheduler: job heartbeat 7510
+2026-12-03T00:26:13Z INFO     jobs.scheduler: job heartbeat 6244
+2026-12-03T00:26:30Z INFO     jobs.scheduler: next run in 2820 s
+2026-12-03T00:26:32Z DEBUG    jobs.scheduler: stale_locks=0 tick=559
+2026-12-03T00:26:40Z CRITICAL jobs.scheduler: LockTimeoutError: could not acquire lock 'nightly-rollup' within 3600s (holder pid 31877)
+2026-12-03T00:27:16Z DEBUG    jobs.scheduler: stale_locks=0 tick=2327
+2026-12-03T00:27:28Z INFO     jobs.scheduler: job heartbeat 744
+2026-12-03T00:28:04Z INFO     jobs.scheduler: next run in 8560 s
+2026-12-03T00:28:44Z INFO     jobs.scheduler: job heartbeat 2069
+2026-12-03T00:29:07Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 326)
+2026-12-03T00:29:37Z INFO     jobs.scheduler: next run in 386 s
+2026-12-03T00:29:47Z INFO     jobs.scheduler: job heartbeat 6659
+2026-12-03T00:30:13Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 6225)
+2026-12-03T00:30:46Z INFO     jobs.scheduler: next run in 5228 s
+2026-12-03T00:31:22Z INFO     jobs.scheduler: job heartbeat 4239
+2026-12-03T00:31:26Z DEBUG    jobs.scheduler: stale_locks=0 tick=563
+2026-12-03T00:32:04Z DEBUG    jobs.scheduler: stale_locks=0 tick=9623
+2026-12-03T00:32:08Z DEBUG    jobs.scheduler: stale_locks=0 tick=3900
+2026-12-03T00:32:48Z INFO     jobs.scheduler: next run in 9615 s
+2026-12-03T00:33:05Z INFO     jobs.scheduler: next run in 5035 s
+2026-12-03T00:33:37Z INFO     jobs.scheduler: job heartbeat 6103
+2026-12-03T00:33:40Z INFO     jobs.scheduler: job heartbeat 6557
+2026-12-03T00:34:05Z DEBUG    jobs.scheduler: stale_locks=0 tick=4189
+2026-12-03T00:34:26Z INFO     jobs.scheduler: job heartbeat 2190
+2026-12-03T00:35:05Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 1896)
+2026-12-03T00:35:21Z INFO     jobs.scheduler: next run in 248 s
+2026-12-03T00:35:54Z DEBUG    jobs.scheduler: stale_locks=0 tick=3731
+2026-12-03T00:36:03Z INFO     jobs.scheduler: job heartbeat 8835
+2026-12-03T00:36:42Z DEBUG    jobs.scheduler: stale_locks=0 tick=5141
+2026-12-03T00:37:14Z INFO     jobs.scheduler: next run in 7176 s
+2026-12-03T00:37:38Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 1851)
+2026-12-03T00:37:53Z INFO     jobs.scheduler: next run in 1478 s
+2026-12-03T00:37:58Z DEBUG    jobs.scheduler: stale_locks=0 tick=898
+2026-12-03T00:38:30Z DEBUG    jobs.scheduler: stale_locks=0 tick=3218
+2026-12-03T00:38:45Z INFO     jobs.scheduler: next run in 6086 s
+2026-12-03T00:39:05Z DEBUG    jobs.scheduler: stale_locks=0 tick=9938
+2026-12-03T00:39:16Z DEBUG    jobs.scheduler: stale_locks=0 tick=9944
+2026-12-03T00:39:18Z WARN     common.retry: attempt 1/3 failed: lock dir busy (recovered on attempt 2, job 4365)
+2026-12-03T00:39:49Z INFO     jobs.scheduler: job heartbeat 8240

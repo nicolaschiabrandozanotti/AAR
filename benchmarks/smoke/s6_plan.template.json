@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "cwd": "@@WORK@@",
+  "target": "@@WORK@@/.claude/settings.local.json",
+  "before_sha": "absent",
+  "plugins_to_disable": ["pr-review-toolkit", "modern-web-guidance", "antislop", "code-simplifier"],
+  "changes": [
+    {"key": "disableClaudeAiConnectors", "path": ["disableClaudeAiConnectors"], "value": true, "reason": "S6 hand-written profile"}
+  ],
+  "note": "hand-written S6 fixture: make_s6_plan.py resolves plugins_to_disable to enabledPlugins.<name>@<marketplace> from settings.json; security plugins and aar are refused"
+}

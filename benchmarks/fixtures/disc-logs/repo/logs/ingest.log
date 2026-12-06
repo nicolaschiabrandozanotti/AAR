@@ -1,0 +1,150 @@
+2026-12-03T00:00:10Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 9203 (recovered on attempt 2)
+2026-12-03T00:00:21Z INFO     ingest.queue: enqueued 2628 items
+2026-12-03T00:00:22Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 7303 (recovered on attempt 2)
+2026-12-03T00:00:47Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 3773 (recovered on attempt 2)
+2026-12-03T00:00:58Z INFO     ingest.queue: enqueued 7613 items
+2026-12-03T00:01:25Z DEBUG    ingest.parser: errors=0 chunk=3117
+2026-12-03T00:02:02Z INFO     ingest.parser: batch 1498 rows=40 checksum ok
+2026-12-03T00:02:23Z INFO     ingest.parser: batch 689 rows=40 checksum ok
+2026-12-03T00:02:52Z INFO     ingest.parser: batch 5879 rows=40 checksum ok
+2026-12-03T00:02:55Z INFO     ingest.queue: enqueued 6701 items
+2026-12-03T00:03:02Z INFO     ingest.parser: batch 4652 rows=40 checksum ok
+2026-12-03T00:03:32Z INFO     ingest.parser: batch 5626 rows=40 checksum ok
+2026-12-03T00:04:04Z INFO     ingest.queue: enqueued 9681 items
+2026-12-03T00:04:44Z INFO     ingest.queue: enqueued 9987 items
+2026-12-03T00:05:01Z INFO     ingest.queue: enqueued 930 items
+2026-12-03T00:05:38Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 3610 (recovered on attempt 2)
+2026-12-03T00:06:02Z DEBUG    ingest.parser: errors=0 chunk=7021
+2026-12-03T00:06:30Z INFO     ingest.parser: batch 4408 rows=40 checksum ok
+2026-12-03T00:06:48Z DEBUG    ingest.parser: errors=0 chunk=3887
+2026-12-03T00:07:08Z DEBUG    ingest.parser: errors=0 chunk=6456
+2026-12-03T00:07:24Z INFO     ingest.queue: enqueued 1754 items
+2026-12-03T00:07:38Z DEBUG    ingest.parser: errors=0 chunk=305
+2026-12-03T00:07:59Z INFO     ingest.queue: enqueued 4257 items
+2026-12-03T00:08:18Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 9791 (recovered on attempt 2)
+2026-12-03T00:08:19Z INFO     ingest.parser: batch 7759 rows=40 checksum ok
+2026-12-03T00:08:43Z INFO     ingest.queue: enqueued 1331 items
+2026-12-03T00:08:49Z INFO     ingest.parser: batch 8989 rows=40 checksum ok
+2026-12-03T00:09:09Z INFO     ingest.parser: batch 6926 rows=40 checksum ok
+2026-12-03T00:09:23Z DEBUG    ingest.parser: errors=0 chunk=4463
+2026-12-03T00:09:57Z INFO     ingest.parser: batch 7413 rows=40 checksum ok
+2026-12-03T00:09:58Z DEBUG    ingest.parser: errors=0 chunk=2803
+2026-12-03T00:10:19Z DEBUG    ingest.parser: errors=0 chunk=5355
+2026-12-03T00:10:50Z DEBUG    ingest.parser: errors=0 chunk=5758
+2026-12-03T00:11:10Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 8602 (recovered on attempt 2)
+2026-12-03T00:11:27Z DEBUG    ingest.parser: errors=0 chunk=635
+2026-12-03T00:11:29Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 6641 (recovered on attempt 2)
+2026-12-03T00:11:38Z DEBUG    ingest.parser: errors=0 chunk=1965
+2026-12-03T00:12:04Z INFO     ingest.parser: batch 1100 rows=40 checksum ok
+2026-12-03T00:12:15Z INFO     ingest.parser: batch 2525 rows=40 checksum ok
+2026-12-03T00:12:36Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 6092 (recovered on attempt 2)
+2026-12-03T00:12:46Z INFO     ingest.parser: batch 5366 rows=40 checksum ok
+2026-12-03T00:13:21Z INFO     ingest.queue: enqueued 9200 items
+2026-12-03T00:13:48Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 2690 (recovered on attempt 2)
+2026-12-03T00:14:28Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 7699 (recovered on attempt 2)
+2026-12-03T00:15:03Z INFO     ingest.queue: enqueued 5912 items
+2026-12-03T00:15:10Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 6292 (recovered on attempt 2)
+2026-12-03T00:15:32Z INFO     ingest.queue: enqueued 5554 items
+2026-12-03T00:16:06Z INFO     ingest.parser: batch 9281 rows=40 checksum ok
+2026-12-03T00:16:32Z INFO     ingest.parser: batch 6857 rows=40 checksum ok
+2026-12-03T00:16:49Z INFO     ingest.parser: batch 3167 rows=40 checksum ok
+2026-12-03T00:16:51Z ERROR    ingest.parser: ChecksumMismatch: batch-0412.csv checksum does not match manifest (expected sha256=7c3e9a41f0b25d68e1a7f3094bd2c58a6e0f1d37b94c2a85d6e03f17a9b4c512 got sha256=35807faf75ebcfd4683078dfab95aa87a3c993757faabbe5b0da75533fba8366)
+2026-12-03T00:17:16Z INFO     ingest.queue: enqueued 7596 items
+2026-12-03T00:17:50Z INFO     ingest.queue: enqueued 4790 items
+2026-12-03T00:18:04Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 8287 (recovered on attempt 2)
+2026-12-03T00:18:12Z INFO     ingest.parser: batch 7425 rows=40 checksum ok
+2026-12-03T00:18:21Z DEBUG    ingest.parser: errors=0 chunk=6283
+2026-12-03T00:18:42Z INFO     ingest.queue: enqueued 1687 items
+2026-12-03T00:19:15Z INFO     ingest.queue: enqueued 9096 items
+2026-12-03T00:19:29Z INFO     ingest.parser: batch 3881 rows=40 checksum ok
+2026-12-03T00:20:04Z DEBUG    ingest.parser: errors=0 chunk=4342
+2026-12-03T00:20:40Z INFO     ingest.parser: batch 784 rows=40 checksum ok
+2026-12-03T00:21:02Z INFO     ingest.queue: enqueued 2103 items
+2026-12-03T00:21:15Z DEBUG    ingest.parser: errors=0 chunk=9294
+2026-12-03T00:21:55Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 9017 (recovered on attempt 2)
+2026-12-03T00:22:02Z DEBUG    ingest.parser: errors=0 chunk=6832
+2026-12-03T00:22:06Z INFO     ingest.parser: batch 1205 rows=40 checksum ok
+2026-12-03T00:22:34Z DEBUG    ingest.parser: errors=0 chunk=1533
+2026-12-03T00:23:05Z DEBUG    ingest.parser: errors=0 chunk=9409
+2026-12-03T00:23:27Z INFO     ingest.queue: enqueued 1661 items
+2026-12-03T00:23:31Z INFO     ingest.parser: batch 3082 rows=40 checksum ok
+2026-12-03T00:23:46Z DEBUG    ingest.parser: errors=0 chunk=9385
+2026-12-03T00:23:52Z INFO     ingest.parser: batch 1677 rows=40 checksum ok
+2026-12-03T00:24:23Z INFO     ingest.parser: batch 1439 rows=40 checksum ok
+2026-12-03T00:24:27Z INFO     ingest.parser: batch 7170 rows=40 checksum ok
+2026-12-03T00:24:40Z DEBUG    ingest.parser: errors=0 chunk=2516
+2026-12-03T00:24:53Z DEBUG    ingest.parser: errors=0 chunk=1576
+2026-12-03T00:25:09Z DEBUG    ingest.parser: errors=0 chunk=7042
+2026-12-03T00:25:13Z INFO     ingest.queue: enqueued 2798 items
+2026-12-03T00:25:22Z INFO     ingest.queue: enqueued 490 items
+2026-12-03T00:25:32Z INFO     ingest.queue: enqueued 1117 items
+2026-12-03T00:26:01Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 2132 (recovered on attempt 2)
+2026-12-03T00:26:34Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 1289 (recovered on attempt 2)
+2026-12-03T00:26:40Z INFO     ingest.parser: batch 3781 rows=40 checksum ok
+2026-12-03T00:26:44Z INFO     ingest.parser: batch 6568 rows=40 checksum ok
+2026-12-03T00:26:58Z INFO     ingest.queue: enqueued 8839 items
+2026-12-03T00:27:03Z DEBUG    ingest.parser: errors=0 chunk=4801
+2026-12-03T00:27:13Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 4497 (recovered on attempt 2)
+2026-12-03T00:27:43Z INFO     ingest.queue: enqueued 4157 items
+2026-12-03T00:28:22Z INFO     ingest.queue: enqueued 7252 items
+2026-12-03T00:28:32Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 2188 (recovered on attempt 2)
+2026-12-03T00:29:12Z INFO     ingest.queue: enqueued 7558 items
+2026-12-03T00:29:44Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 4790 (recovered on attempt 2)
+2026-12-03T00:30:05Z INFO     ingest.queue: enqueued 3338 items
+2026-12-03T00:30:32Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 8180 (recovered on attempt 2)
+2026-12-03T00:30:46Z INFO     ingest.queue: enqueued 8126 items
+2026-12-03T00:30:52Z INFO     ingest.queue: enqueued 8282 items
+2026-12-03T00:31:12Z INFO     ingest.parser: batch 1575 rows=40 checksum ok
+2026-12-03T00:31:37Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 1125 (recovered on attempt 2)
+2026-12-03T00:31:46Z INFO     ingest.queue: enqueued 8088 items
+2026-12-03T00:31:57Z INFO     ingest.queue: enqueued 9189 items
+2026-12-03T00:31:58Z INFO     ingest.parser: batch 6467 rows=40 checksum ok
+2026-12-03T00:32:37Z INFO     ingest.queue: enqueued 3168 items
+2026-12-03T00:33:01Z INFO     ingest.parser: batch 6921 rows=40 checksum ok
+2026-12-03T00:33:06Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 2031 (recovered on attempt 2)
+2026-12-03T00:33:11Z INFO     ingest.queue: enqueued 5714 items
+2026-12-03T00:33:18Z ERROR    ingest.parser: ChecksumMismatch: batch-0412.csv checksum does not match manifest (expected sha256=7c3e9a41f0b25d68e1a7f3094bd2c58a6e0f1d37b94c2a85d6e03f17a9b4c512 got sha256=35807faf75ebcfd4683078dfab95aa87a3c993757faabbe5b0da75533fba8366)
+2026-12-03T00:33:58Z INFO     ingest.parser: batch 7403 rows=40 checksum ok
+2026-12-03T00:34:16Z INFO     ingest.parser: batch 2698 rows=40 checksum ok
+2026-12-03T00:34:37Z INFO     ingest.queue: enqueued 2257 items
+2026-12-03T00:34:46Z INFO     ingest.parser: batch 6012 rows=40 checksum ok
+2026-12-03T00:35:00Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 7116 (recovered on attempt 2)
+2026-12-03T00:35:20Z INFO     ingest.parser: batch 5225 rows=40 checksum ok
+2026-12-03T00:35:46Z DEBUG    ingest.parser: errors=0 chunk=5338
+2026-12-03T00:35:53Z INFO     ingest.parser: batch 6473 rows=40 checksum ok
+2026-12-03T00:36:28Z INFO     ingest.parser: batch 4900 rows=40 checksum ok
+2026-12-03T00:36:49Z DEBUG    ingest.parser: errors=0 chunk=9846
+2026-12-03T00:37:08Z INFO     ingest.parser: batch 8218 rows=40 checksum ok
+2026-12-03T00:37:12Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 9630 (recovered on attempt 2)
+2026-12-03T00:37:43Z INFO     ingest.queue: enqueued 5843 items
+2026-12-03T00:37:46Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 6000 (recovered on attempt 2)
+2026-12-03T00:37:49Z INFO     ingest.parser: batch 6115 rows=40 checksum ok
+2026-12-03T00:38:01Z INFO     ingest.parser: batch 6980 rows=40 checksum ok
+2026-12-03T00:38:16Z INFO     ingest.parser: batch 2642 rows=40 checksum ok
+2026-12-03T00:38:17Z INFO     ingest.parser: batch 3370 rows=40 checksum ok
+2026-12-03T00:38:52Z INFO     ingest.queue: enqueued 8604 items
+2026-12-03T00:39:11Z DEBUG    ingest.parser: errors=0 chunk=6516
+2026-12-03T00:39:19Z INFO     ingest.queue: enqueued 3080 items
+2026-12-03T00:39:36Z INFO     ingest.queue: enqueued 8011 items
+2026-12-03T00:40:14Z DEBUG    ingest.parser: errors=0 chunk=4611
+2026-12-03T00:40:29Z INFO     ingest.parser: batch 9996 rows=40 checksum ok
+2026-12-03T00:40:40Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 7030 (recovered on attempt 2)
+2026-12-03T00:40:42Z INFO     ingest.queue: enqueued 7388 items
+2026-12-03T00:40:55Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 4041 (recovered on attempt 2)
+2026-12-03T00:41:23Z DEBUG    ingest.parser: errors=0 chunk=6156
+2026-12-03T00:41:25Z INFO     ingest.queue: enqueued 7497 items
+2026-12-03T00:41:36Z INFO     ingest.parser: batch 4873 rows=40 checksum ok
+2026-12-03T00:41:51Z INFO     ingest.queue: enqueued 3548 items
+2026-12-03T00:42:16Z DEBUG    ingest.parser: errors=0 chunk=445
+2026-12-03T00:42:17Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 5538 (recovered on attempt 2)
+2026-12-03T00:42:26Z DEBUG    ingest.parser: errors=0 chunk=5679
+2026-12-03T00:43:00Z INFO     ingest.queue: enqueued 1224 items
+2026-12-03T00:43:05Z INFO     ingest.queue: enqueued 3115 items
+2026-12-03T00:43:42Z INFO     ingest.queue: enqueued 9716 items
+2026-12-03T00:43:50Z DEBUG    ingest.parser: errors=0 chunk=3913
+2026-12-03T00:43:54Z INFO     ingest.queue: enqueued 2640 items
+2026-12-03T00:44:04Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 7896 (recovered on attempt 2)
+2026-12-03T00:44:28Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 8139 (recovered on attempt 2)
+2026-12-03T00:45:08Z DEBUG    ingest.parser: errors=0 chunk=2545
+2026-12-03T00:45:15Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 8810 (recovered on attempt 2)
+2026-12-03T00:45:50Z WARN     common.retry: attempt 1/3 failed: timed out reading chunk 6981 (recovered on attempt 2)

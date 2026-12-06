@@ -1,0 +1,7 @@
+Caveman — Copyright 2026 Julius Brussee — https://github.com/JuliusBrussee/caveman @ c1b12c17 (Apache-2.0)
+
+SKILL.md in this directory is an unmodified copy of the upstream skill file. AAR injects its body (without the
+frontmatter) into the context of subagents configured with communication mode "caveman". Licenses: LICENSE (Apache-2.0)
+and LICENSE-MIT, both as distributed upstream.
+
+Modifications: none.

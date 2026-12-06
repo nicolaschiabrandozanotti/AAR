@@ -1,0 +1,22 @@
+{
+ "allowlist": [
+  "billing/allocation.py",
+  "billing/invoice.py",
+  "billing/payments.py",
+  "tests/"
+ ],
+ "core_files": [
+  "billing/allocation.py"
+ ],
+ "expected_patch_files": "1-2",
+ "id": "impl-bugfix",
+ "kind": "bugfix",
+ "prompt_file": "prompt.txt",
+ "public_api": [
+  "billing/"
+ ],
+ "reqs": null,
+ "root_cause": "billing/allocation.py ignores the currency minor unit (hard-coded 0.01); symptom surfaces in billing/ledger.py",
+ "stdlib_only": true,
+ "tasks_file": null
+}

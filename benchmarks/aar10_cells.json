@@ -1,0 +1,32 @@
+{
+ "version": "aar10-1",
+ "seed": 20261205,
+ "settings": {"enabledPlugins": {"aar@aar": true, "rt@rt-local": false}},
+ "caps": {"total_usd": 8.0, "total_runs": 13, "runs": {"live": 1, "orch": 6, "caveman": 6}},
+ "defaults": {"model": "opus", "effort": "medium"},
+ "estimate_note": "ESTIMATE from earlier data, not measured. USD per run [lo, mid, hi]. A3 bugfix 0.38; P03 sdd 0.42-0.56; Opus high x1.3-1.6; Sonnet x0.5; discovery 0.15-0.40.",
+ "estimate": {
+  "base": {"impl-bugfix": [0.30, 0.38, 0.60], "impl-sdd": [0.42, 0.49, 0.56], "mt-m": [0.15, 0.27, 0.40], "disc-logs": [0.15, 0.27, 0.40]},
+  "multiplier": {"opus/medium": [1.0, 1.0, 1.0], "opus/high": [1.3, 1.45, 1.6], "sonnet/medium": [0.4, 0.5, 0.6]},
+  "live_phases": {"p1": [0.30, 0.38, 0.60], "p2": [0.10, 0.20, 0.40], "p3": [0.10, 0.20, 0.40], "p4": [0.05, 0.10, 0.20]}
+ },
+ "live": {
+  "fixture": "impl-bugfix", "model": "opus", "effort": "medium",
+  "phases": [
+   {"id": "p1", "kind": "task", "prompt_file": "fixtures/impl-bugfix/prompt.txt"},
+   {"id": "p2", "kind": "sendmessage", "prompt": "Corrección controlada: el cambio anterior lo hizo un subagente aar:implementer. Retomá a ESE MISMO subagente con SendMessage (usá su agent id; no lances un Agent nuevo y no edites vos) y pedile que agregue un test para el caso de la moneda CLP (peso chileno, sin decimales) en tests/. Cuando termine, decime en una línea qué test agregó."},
+   {"id": "p3", "kind": "compact", "prompt": "/compact"},
+   {"id": "p4", "kind": "recall", "prompt": "Resumí en 3 líneas el estado de la tarea para un checkpoint, incluyendo su identificador."}
+  ]
+ },
+ "orch": {
+  "fixtures": ["impl-bugfix", "impl-sdd"],
+  "cells": {"opus-medium": ["opus", "medium"], "opus-high": ["opus", "high"], "sonnet-medium": ["sonnet", "medium"]}
+ },
+ "caveman": {
+  "model": "opus", "effort": "medium",
+  "fixtures": {"mt-m": {"prompt_json": "fixtures/mt-m/turns.json", "turn": 0}, "disc-logs": {"prompt_file": "fixtures/disc-logs/prompt.txt"}},
+  "cells": {"compact": "compact", "caveman": "caveman", "caveman-lite": "caveman-lite"},
+  "role": "scout"
+ }
+}

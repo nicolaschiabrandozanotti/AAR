@@ -1,0 +1,33 @@
+{
+ "fixture": "mt-s",
+ "seed": 1101,
+ "target_relevant_kb": 20,
+ "total_bytes": 26400,
+ "relevant_bytes": 21402,
+ "min_read_bytes": 16807,
+ "n_files": 32,
+ "n_true_entrypoints": 5,
+ "n_nonapplying_entrypoints": 1,
+ "max_hops": 4,
+ "n_decoys": 9,
+ "decoy_breakdown": {
+  "unregistered_v1_routes": 2,
+  "homonym_apply_vip": 1,
+  "lookalike_flags": 2,
+  "staging_override": 1,
+  "legacy_ini": 1,
+  "test_files": 2
+ },
+ "bytes_by_role": {
+  "chain": 15687,
+  "config": 1120,
+  "plausible": 2020,
+  "decoy": 2575,
+  "support": 1505,
+  "noise": 3493
+ },
+ "effective_cap_pct": 18,
+ "t2_flag": "vip_on_cart",
+ "t3_entrypoint": "quote.api",
+ "repo_sha256": "385376a682f4974791d2d6e5ea11dd26e7077609f060d58c122380e19c4d0db5"
+}

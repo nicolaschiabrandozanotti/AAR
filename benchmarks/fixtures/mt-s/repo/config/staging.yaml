@@ -1,0 +1,15 @@
+# Staging overrides (BILLING_ENV=staging).
+vip:
+  max_discount_pct: 40
+flags:
+  vip_pricing_v2: true
+  vip_pricing: false
+  vip_on_cart: false
+  vip_on_renewal: false
+channels:
+  api:
+    timeout_s: 60
+  b2b:
+    timeout_s: 60
+  kiosk:
+    timeout_s: 60

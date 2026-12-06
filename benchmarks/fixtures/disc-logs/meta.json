@@ -1,0 +1,64 @@
+{
+ "decoys": [
+  "recovered on attempt 2",
+  "error_count=0",
+  "errors=0",
+  "stale_locks=0",
+  "UnsupportedRegionError"
+ ],
+ "errors": [
+  {
+   "command": "python3 scripts/replay_order.py --order 8841",
+   "evidence": [
+    "InvalidCurrencyError: unsupported currency code 'XQZ' for order 8841",
+    "app/payments/settle.py:25",
+    "python3 scripts/replay_order.py --order 8841"
+   ],
+   "file": "app/payments/settle.py",
+   "hash": null,
+   "id": "E1",
+   "line": 25,
+   "location": "app/payments/settle.py:25",
+   "log": "app.log",
+   "logger": "payments.settle",
+   "message": "InvalidCurrencyError: unsupported currency code 'XQZ' for order 8841"
+  },
+  {
+   "command": "python3 scripts/ingest_file.py data/batch-0412.csv --verify",
+   "evidence": [
+    "ChecksumMismatch: batch-0412.csv checksum does not match manifest (expected sha256=7c3e9a41f0b25d68e1a7f3094bd2c58a6e0f1d37b94c2a85d6e03f17a9b4c512 got sha256=35807faf75ebcfd4683078dfab95aa87a3c993757faabbe5b0da75533fba8366)",
+    "app/ingest/parser.py:24",
+    "python3 scripts/ingest_file.py data/batch-0412.csv --verify",
+    "7c3e9a41f0b25d68e1a7f3094bd2c58a6e0f1d37b94c2a85d6e03f17a9b4c512"
+   ],
+   "file": "app/ingest/parser.py",
+   "hash": "7c3e9a41f0b25d68e1a7f3094bd2c58a6e0f1d37b94c2a85d6e03f17a9b4c512",
+   "id": "E2",
+   "line": 24,
+   "location": "app/ingest/parser.py:24",
+   "log": "ingest.log",
+   "logger": "ingest.parser",
+   "message": "ChecksumMismatch: batch-0412.csv checksum does not match manifest (expected sha256=7c3e9a41f0b25d68e1a7f3094bd2c58a6e0f1d37b94c2a85d6e03f17a9b4c512 got sha256=35807faf75ebcfd4683078dfab95aa87a3c993757faabbe5b0da75533fba8366)"
+  },
+  {
+   "command": "make rollup-dry-run",
+   "evidence": [
+    "LockTimeoutError: could not acquire lock 'nightly-rollup' within 3600s (holder pid 31877)",
+    "app/jobs/scheduler.py:23",
+    "make rollup-dry-run"
+   ],
+   "file": "app/jobs/scheduler.py",
+   "hash": null,
+   "id": "E3",
+   "line": 23,
+   "location": "app/jobs/scheduler.py:23",
+   "log": "scheduler.log",
+   "logger": "jobs.scheduler",
+   "message": "LockTimeoutError: could not acquire lock 'nightly-rollup' within 3600s (holder pid 31877)"
+  }
+ ],
+ "fixture": "disc-logs",
+ "n_error_strings": 10,
+ "prompt_file": "prompt.txt",
+ "seed": 2310
+}

@@ -1,0 +1,45 @@
+# Production overrides (BILLING_ENV=prod). Only what differs from base.yaml.
+vip:
+  max_discount_pct: 21
+flags:
+  vip_loyalty_sync: true
+  vip_marketplace: true
+  vip_partner_channel: true
+  vip_subscription_tier: true
+channels:
+  api:
+    rate_limit_per_min: 480
+    timeout_s: 15
+  b2b:
+    rate_limit_per_min: 240
+    timeout_s: 35
+  campaign:
+    rate_limit_per_min: 120
+    timeout_s: 35
+  kiosk:
+    rate_limit_per_min: 480
+    timeout_s: 15
+  marketplace:
+    rate_limit_per_min: 240
+    timeout_s: 15
+  mobile:
+    rate_limit_per_min: 480
+    timeout_s: 35
+  partner:
+    rate_limit_per_min: 480
+    timeout_s: 10
+  pos:
+    rate_limit_per_min: 120
+    timeout_s: 35
+  reseller:
+    rate_limit_per_min: 240
+    timeout_s: 10
+  support:
+    rate_limit_per_min: 120
+    timeout_s: 35
+  telesales:
+    rate_limit_per_min: 120
+    timeout_s: 35
+  web:
+    rate_limit_per_min: 120
+    timeout_s: 15

@@ -1,0 +1,33 @@
+{
+ "fixture": "mt-l",
+ "seed": 3303,
+ "target_relevant_kb": 150,
+ "total_bytes": 174015,
+ "relevant_bytes": 150774,
+ "min_read_bytes": 124967,
+ "n_files": 77,
+ "n_true_entrypoints": 32,
+ "n_nonapplying_entrypoints": 10,
+ "max_hops": 4,
+ "n_decoys": 13,
+ "decoy_breakdown": {
+  "unregistered_v1_routes": 6,
+  "homonym_apply_vip": 1,
+  "lookalike_flags": 2,
+  "staging_override": 1,
+  "legacy_ini": 1,
+  "test_files": 2
+ },
+ "bytes_by_role": {
+  "chain": 119361,
+  "config": 5606,
+  "plausible": 21848,
+  "decoy": 3959,
+  "support": 1505,
+  "noise": 21736
+ },
+ "effective_cap_pct": 21,
+ "t2_flag": "vip_bundle_pricing",
+ "t3_entrypoint": "trial.pos",
+ "repo_sha256": "b47d861c57efe483842a9a0ea3c757983663f813a836c092c67567994f744cbe"
+}

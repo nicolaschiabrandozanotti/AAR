@@ -1,0 +1,27 @@
+Adaptive Agent Runtime
+Copyright 2026 The Adaptive Agent Runtime authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party material:
+
+Caveman
+  Copyright 2026 Julius Brussee
+  https://github.com/JuliusBrussee/caveman (commit c1b12c17)
+  License: Apache-2.0. Versions of the project before 3.0.0 were released
+  under the MIT License; that license text is included as LICENSE-MIT.
+  Locations in this repository (each directory carries its own LICENSE,
+  LICENSE-MIT and NOTICE):
+    - plugin/third_party/caveman/  (SKILL.md is an unmodified copy of the
+      upstream skill file; it is injected into subagents configured with the
+      "caveman" communication mode)
+    - benchmarks/agents/  (files derived from it, used only by the benchmark
+      harness and not shipped as plugin behavior)
+
+TOON format
+  plugin/runtime/serialize.py implements a minimal subset of the TOON format
+  (https://toonformat.dev, specification published under the MIT License) as
+  our own code, written from the specification. No upstream code is included,
+  and the subset is not conformance-tested against the official suite.
+
+No other third-party code, text or data is included.

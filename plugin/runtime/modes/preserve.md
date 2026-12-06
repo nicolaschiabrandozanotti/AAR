@@ -1,0 +1,1 @@
+Preserve verbatim, without paraphrasing or compressing: code, commands, SQL, paths, hashes, ids, errors, metrics, test results, constraints, evidence and criteria. If compressing creates ambiguity, write the full sentence; never omit no/never/only/except.

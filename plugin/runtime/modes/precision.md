@@ -1,0 +1,1 @@
+Precision first: complete, verifiable report before a short one. Each finding with original evidence (path:line, literal output, command) and its impact; separate what was verified from what was assumed and mark what is unverified as such. No filler, but do not cut reasoning that supports a conclusion.

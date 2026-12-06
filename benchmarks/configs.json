@@ -1,0 +1,20 @@
+{
+ "defaults": {"model": "opus", "effort": "medium"},
+ "plugin": "aar@aar",
+ "families": {
+  "variants": ["A0", "A1", "A2"],
+  "md": ["MD-direct", "MD-delegate", "MD-adaptive"],
+  "cv": ["CV-A", "CV-B", "CV-C"]
+ },
+ "configs": {
+  "A0": {"runtime": "original"},
+  "A1": {"runtime": "off"},
+  "A2": {"runtime": "on"},
+  "MD-direct": {"runtime": "on", "suffix": "Hacé el discovery vos mismo, sin subagentes."},
+  "MD-delegate": {"runtime": "on", "suffix": "Delegá el discovery a aar:scout."},
+  "MD-adaptive": {"runtime": "on"},
+  "CV-A": {"runtime": "on", "suffix": "Delegá el discovery al subagente rt-bench-scout.", "scout_prompt": ["scout-contract.md"]},
+  "CV-B": {"runtime": "on", "suffix": "Delegá el discovery al subagente rt-bench-scout.", "scout_prompt": ["scout-contract.md", "caveman-SKILL.md"]},
+  "CV-C": {"runtime": "on", "suffix": "Delegá el discovery al subagente rt-bench-scout.", "scout_prompt": ["scout-caveman-lite.md"]}
+ }
+}

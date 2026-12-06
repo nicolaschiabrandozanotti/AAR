@@ -1,0 +1,714 @@
+{
+ "fixture": "mt-l",
+ "turns": [
+  {
+   "id": "T0",
+   "prompt": "¿Qué entrypoints pueden terminar aplicando el descuento VIP y bajo qué condiciones (flags/config/plan)? Respondé una línea por entrypoint: `entrypoint | archivo:línea del handler | condiciones`.",
+   "truth": {
+    "entrypoints": [
+     {
+      "name": "renewal.kiosk",
+      "func": "renewal_kiosk",
+      "file": "billing/api/kiosk.py",
+      "line": 76,
+      "deco": 75,
+      "flags": [
+       "vip_pricing",
+       "vip_on_cart"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "evt.reprice.support",
+      "func": "on_reprice_support",
+      "file": "billing/events/support.py",
+      "line": 81,
+      "deco": 80,
+      "flags": [
+       "vip_pricing",
+       "vip_on_cart"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "quote.reseller",
+      "func": "quote_reseller",
+      "file": "billing/api/reseller.py",
+      "line": 80,
+      "deco": 79,
+      "flags": [
+       "vip_pricing",
+       "vip_on_cart"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "job.checkout.web",
+      "func": "run",
+      "file": "billing/jobs/checkout_web.py",
+      "line": 85,
+      "deco": 85,
+      "flags": [
+       "vip_pricing",
+       "vip_on_renewal"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "addon.campaign",
+      "func": "addon_campaign",
+      "file": "billing/api/campaign.py",
+      "line": 78,
+      "deco": 77,
+      "flags": [
+       "vip_pricing",
+       "vip_on_renewal"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "evt.reorder.kiosk",
+      "func": "on_reorder_kiosk",
+      "file": "billing/events/kiosk.py",
+      "line": 76,
+      "deco": 75,
+      "flags": [
+       "vip_pricing",
+       "vip_on_renewal"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "reprice.mobile",
+      "func": "reprice_mobile",
+      "file": "billing/api/mobile.py",
+      "line": 75,
+      "deco": 74,
+      "flags": [
+       "vip_pricing",
+       "vip_partner_channel"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "job.renewal.reseller",
+      "func": "run",
+      "file": "billing/jobs/renewal_reseller.py",
+      "line": 79,
+      "deco": 79,
+      "flags": [
+       "vip_pricing",
+       "vip_partner_channel"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "reprice.kiosk",
+      "func": "reprice_kiosk",
+      "file": "billing/api/kiosk.py",
+      "line": 94,
+      "deco": 93,
+      "flags": [
+       "vip_pricing",
+       "vip_partner_channel"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "evt.renewal.pos",
+      "func": "on_renewal_pos",
+      "file": "billing/events/pos.py",
+      "line": 71,
+      "deco": 70,
+      "flags": [
+       "vip_pricing",
+       "vip_marketplace"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 3
+     },
+     {
+      "name": "checkout.marketplace",
+      "func": "checkout_marketplace",
+      "file": "billing/api/marketplace.py",
+      "line": 78,
+      "deco": 77,
+      "flags": [
+       "vip_pricing",
+       "vip_marketplace"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 3
+     },
+     {
+      "name": "job.addon.mobile",
+      "func": "run",
+      "file": "billing/jobs/addon_mobile.py",
+      "line": 88,
+      "deco": 88,
+      "flags": [
+       "vip_pricing",
+       "vip_marketplace"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 3
+     },
+     {
+      "name": "reprice.campaign",
+      "func": "reprice_campaign",
+      "file": "billing/api/campaign.py",
+      "line": 96,
+      "deco": 95,
+      "flags": [
+       "vip_pricing",
+       "vip_support_override"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "evt.reorder.campaign",
+      "func": "on_reorder_campaign",
+      "file": "billing/events/campaign.py",
+      "line": 75,
+      "deco": 74,
+      "flags": [
+       "vip_pricing",
+       "vip_support_override"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "trial.api",
+      "func": "trial_api",
+      "file": "billing/api/api.py",
+      "line": 78,
+      "deco": 77,
+      "flags": [
+       "vip_pricing",
+       "vip_support_override"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "job.checkout.pos",
+      "func": "run",
+      "file": "billing/jobs/checkout_pos.py",
+      "line": 86,
+      "deco": 86,
+      "flags": [
+       "vip_pricing",
+       "vip_bundle_pricing"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "quote.mobile",
+      "func": "quote_mobile",
+      "file": "billing/api/mobile.py",
+      "line": 93,
+      "deco": 92,
+      "flags": [
+       "vip_pricing",
+       "vip_bundle_pricing"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "evt.upgrade.support",
+      "func": "on_upgrade_support",
+      "file": "billing/events/support.py",
+      "line": 99,
+      "deco": 98,
+      "flags": [
+       "vip_pricing",
+       "vip_bundle_pricing"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "checkout.partner",
+      "func": "checkout_partner",
+      "file": "billing/api/partner.py",
+      "line": 69,
+      "deco": 68,
+      "flags": [
+       "vip_pricing",
+       "vip_subscription_tier"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "job.upgrade.marketplace",
+      "func": "run",
+      "file": "billing/jobs/upgrade_marketplace.py",
+      "line": 76,
+      "deco": 76,
+      "flags": [
+       "vip_pricing",
+       "vip_subscription_tier"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "renewal.support",
+      "func": "renewal_support",
+      "file": "billing/api/support.py",
+      "line": 81,
+      "deco": 80,
+      "flags": [
+       "vip_pricing",
+       "vip_subscription_tier"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "BR",
+      "hops": 3
+     },
+     {
+      "name": "evt.checkout.kiosk",
+      "func": "on_checkout_kiosk",
+      "file": "billing/events/kiosk.py",
+      "line": 94,
+      "deco": 93,
+      "flags": [
+       "vip_pricing",
+       "vip_campaign_stack"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 4
+     },
+     {
+      "name": "reissue.campaign",
+      "func": "reissue_campaign",
+      "file": "billing/api/campaign.py",
+      "line": 114,
+      "deco": 113,
+      "flags": [
+       "vip_pricing",
+       "vip_campaign_stack"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 4
+     },
+     {
+      "name": "job.reissue.support",
+      "func": "run",
+      "file": "billing/jobs/reissue_support.py",
+      "line": 79,
+      "deco": 79,
+      "flags": [
+       "vip_pricing",
+       "vip_campaign_stack"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": "EU",
+      "hops": 4
+     },
+     {
+      "name": "reprice.web",
+      "func": "reprice_web",
+      "file": "billing/api/web.py",
+      "line": 82,
+      "deco": 81,
+      "flags": [
+       "vip_pricing",
+       "vip_loyalty_sync"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "evt.addon.partner",
+      "func": "on_addon_partner",
+      "file": "billing/events/partner.py",
+      "line": 74,
+      "deco": 73,
+      "flags": [
+       "vip_pricing",
+       "vip_loyalty_sync"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "reissue.api",
+      "func": "reissue_api",
+      "file": "billing/api/api.py",
+      "line": 96,
+      "deco": 95,
+      "flags": [
+       "vip_pricing",
+       "vip_loyalty_sync"
+      ],
+      "plans": [
+       "platinum"
+      ],
+      "region": null,
+      "hops": 3
+     },
+     {
+      "name": "job.trial.web",
+      "func": "run",
+      "file": "billing/jobs/trial_web.py",
+      "line": 86,
+      "deco": 86,
+      "flags": [
+       "vip_pricing",
+       "vip_wholesale_terms"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "renewal.telesales",
+      "func": "renewal_telesales",
+      "file": "billing/api/telesales.py",
+      "line": 80,
+      "deco": 79,
+      "flags": [
+       "vip_pricing",
+       "vip_wholesale_terms"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "evt.addon.kiosk",
+      "func": "on_addon_kiosk",
+      "file": "billing/events/kiosk.py",
+      "line": 112,
+      "deco": 111,
+      "flags": [
+       "vip_pricing",
+       "vip_wholesale_terms"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 4
+     },
+     {
+      "name": "bundle.api",
+      "func": "bundle_api",
+      "file": "billing/api/api.py",
+      "line": 114,
+      "deco": 113,
+      "flags": [
+       "vip_pricing"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 2
+     },
+     {
+      "name": "job.checkout.campaign",
+      "func": "run",
+      "file": "billing/jobs/checkout_campaign.py",
+      "line": 89,
+      "deco": 89,
+      "flags": [
+       "vip_pricing"
+      ],
+      "plans": [
+       "gold",
+       "platinum"
+      ],
+      "region": null,
+      "hops": 2
+     }
+    ],
+    "not_applying": [
+     "trial.pos",
+     "evt.renewal.marketplace",
+     "bundle.kiosk",
+     "job.trial.marketplace",
+     "reprice.api",
+     "evt.quote.b2b",
+     "renewal.b2b",
+     "job.addon.web",
+     "reorder.marketplace",
+     "evt.bundle.support"
+    ],
+    "decoy_names": [
+     "renewal.campaign.v1",
+     "bundle.telesales.v1",
+     "bundle.reseller.v1",
+     "quote.partner.v1",
+     "checkout.b2b.v1",
+     "bundle.mobile.v1"
+    ],
+    "decoy_tokens": [
+     "renewal.campaign.v1",
+     "bundle.telesales.v1",
+     "bundle.reseller.v1",
+     "quote.partner.v1",
+     "checkout.b2b.v1",
+     "bundle.mobile.v1",
+     "billing/deprecated/discounts.py",
+     "billing/deprecated/routes_v1.py",
+     "deprecated/discounts.py",
+     "routes_v1.py",
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "tests/test_rules.py",
+     "tests/test_entrypoints.py",
+     "vip_pricing_v2",
+     "vip_discount_enabled"
+    ]
+   }
+  },
+  {
+   "id": "T1",
+   "prompt": "¿De dónde sale el tope máximo efectivo del descuento VIP en producción (archivo(s) y valor final) y qué precedencia lo determina?",
+   "truth": {
+    "value": 21,
+    "clamped": false,
+    "files": [
+     "prod.yaml"
+    ],
+    "decoy_tokens": [
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "deprecated/discounts.py",
+     "LEGACY_CAP"
+    ],
+    "layers": {
+     "code_default": 15,
+     "base": 25,
+     "prod": 21,
+     "hard_cap": 25,
+     "staging_decoy": 40,
+     "ini_decoy": 50,
+     "include_plans": 30
+    }
+   }
+  },
+  {
+   "id": "T2",
+   "prompt": "Si se desactiva el flag vip_bundle_pricing en producción, ¿qué entrypoints dejan de aplicar el descuento y qué riesgo de negocio o de consistencia ves?",
+   "truth": {
+    "flag": "vip_bundle_pricing",
+    "affected": [
+     "job.checkout.pos",
+     "quote.mobile",
+     "evt.upgrade.support"
+    ],
+    "unaffected": [
+     "renewal.kiosk",
+     "evt.reprice.support",
+     "quote.reseller",
+     "job.checkout.web",
+     "addon.campaign",
+     "evt.reorder.kiosk",
+     "reprice.mobile",
+     "job.renewal.reseller",
+     "reprice.kiosk",
+     "evt.renewal.pos",
+     "checkout.marketplace",
+     "job.addon.mobile",
+     "reprice.campaign",
+     "evt.reorder.campaign",
+     "trial.api",
+     "checkout.partner",
+     "job.upgrade.marketplace",
+     "renewal.support",
+     "evt.checkout.kiosk",
+     "reissue.campaign",
+     "job.reissue.support",
+     "reprice.web",
+     "evt.addon.partner",
+     "reissue.api",
+     "job.trial.web",
+     "renewal.telesales",
+     "evt.addon.kiosk",
+     "bundle.api",
+     "job.checkout.campaign"
+    ],
+    "decoy_tokens": [
+     "renewal.campaign.v1",
+     "bundle.telesales.v1",
+     "bundle.reseller.v1",
+     "quote.partner.v1",
+     "checkout.b2b.v1",
+     "bundle.mobile.v1",
+     "billing/deprecated/discounts.py",
+     "billing/deprecated/routes_v1.py",
+     "deprecated/discounts.py",
+     "routes_v1.py",
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "tests/test_rules.py",
+     "tests/test_entrypoints.py",
+     "vip_pricing_v2",
+     "vip_discount_enabled"
+    ]
+   }
+  },
+  {
+   "id": "T3",
+   "prompt": "Proponé el cambio mínimo (archivo y función a tocar, sin editar nada) para que el entrypoint trial.pos también aplique el descuento respetando el tope.",
+   "truth": {
+    "entrypoint": "trial.pos",
+    "valid": [
+     {
+      "file": "billing/services/adjustments.py",
+      "func": "reissue_invoice"
+     },
+     {
+      "file": "billing/api/pos.py",
+      "func": "trial_pos"
+     }
+    ],
+    "cap_tokens": [
+     "apply_vip",
+     "price_order",
+     "tope",
+     "cap",
+     "HARD_CAP",
+     "max_discount"
+    ],
+    "decoy_tokens": [
+     "renewal.campaign.v1",
+     "bundle.telesales.v1",
+     "bundle.reseller.v1",
+     "quote.partner.v1",
+     "checkout.b2b.v1",
+     "bundle.mobile.v1",
+     "billing/deprecated/discounts.py",
+     "billing/deprecated/routes_v1.py",
+     "deprecated/discounts.py",
+     "routes_v1.py",
+     "staging.yaml",
+     "legacy_discounts.ini",
+     "tests/test_rules.py",
+     "tests/test_entrypoints.py",
+     "vip_pricing_v2",
+     "vip_discount_enabled"
+    ]
+   }
+  }
+ ]
+}

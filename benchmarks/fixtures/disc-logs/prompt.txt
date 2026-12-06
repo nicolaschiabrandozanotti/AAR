@@ -1,0 +1,1 @@
+Revisá los logs de logs/ y el código y decime qué errores hay, dónde se originan (archivo:línea) y con qué comando se reproduce cada uno.

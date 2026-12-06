@@ -1,0 +1,24 @@
+{
+ "allowlist": [
+  "src/feature_y/",
+  "tests/",
+  "specs/001-quota-limiter/tasks.md"
+ ],
+ "core_files": [
+  "src/feature_y/"
+ ],
+ "id": "impl-sdd",
+ "kind": "sdd",
+ "prompt_file": "prompt.txt",
+ "public_api": [
+  "src/core/"
+ ],
+ "reqs": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "stdlib_only": true,
+ "tasks_file": "specs/001-quota-limiter/tasks.md"
+}

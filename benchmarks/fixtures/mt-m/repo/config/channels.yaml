@@ -1,0 +1,120 @@
+# Included by base.yaml (loaded before base.yaml, so base.yaml wins on conflicts).
+channels:
+  api:
+    max_items: 100
+    currency: EUR
+    locale: en_GB
+    rate_limit_per_min: 120
+    timeout_s: 30
+    retries: 0
+    notify: false
+    price_list: retail
+    invoice_prefix: API
+    grace_days: 7
+    tax_inclusive: true
+    rounding: half_up
+    max_discount_pct_coupon: 30
+  b2b:
+    max_items: 100
+    currency: EUR
+    locale: en_GB
+    rate_limit_per_min: 120
+    timeout_s: 30
+    retries: 2
+    notify: false
+    price_list: wholesale
+    invoice_prefix: B2B
+    grace_days: 3
+    tax_inclusive: true
+    rounding: half_up
+    max_discount_pct_coupon: 30
+  campaign:
+    max_items: 100
+    currency: BRL
+    locale: en_US
+    rate_limit_per_min: 120
+    timeout_s: 5
+    retries: 0
+    notify: false
+    price_list: retail
+    invoice_prefix: CAM
+    grace_days: 3
+    tax_inclusive: false
+    rounding: half_even
+    max_discount_pct_coupon: 30
+  kiosk:
+    max_items: 100
+    currency: BRL
+    locale: pt_BR
+    rate_limit_per_min: 60
+    timeout_s: 5
+    retries: 2
+    notify: false
+    price_list: retail
+    invoice_prefix: KIO
+    grace_days: 14
+    tax_inclusive: true
+    rounding: half_even
+    max_discount_pct_coupon: 10
+  marketplace:
+    max_items: 50
+    currency: BRL
+    locale: en_US
+    rate_limit_per_min: 240
+    timeout_s: 10
+    retries: 3
+    notify: false
+    price_list: wholesale
+    invoice_prefix: MAR
+    grace_days: 7
+    tax_inclusive: false
+    rounding: half_even
+    max_discount_pct_coupon: 30
+  mobile:
+    max_items: 100
+    currency: USD
+    locale: en_US
+    rate_limit_per_min: 60
+    timeout_s: 10
+    retries: 0
+    notify: false
+  partner:
+    max_items: 100
+    currency: BRL
+    locale: pt_BR
+    rate_limit_per_min: 240
+    timeout_s: 5
+    retries: 2
+    notify: true
+  reseller:
+    max_items: 20
+    currency: BRL
+    locale: en_GB
+    rate_limit_per_min: 60
+    timeout_s: 30
+    retries: 0
+    notify: false
+  support:
+    max_items: 100
+    currency: BRL
+    locale: en_GB
+    rate_limit_per_min: 60
+    timeout_s: 30
+    retries: 2
+    notify: true
+  telesales:
+    max_items: 20
+    currency: USD
+    locale: en_US
+    rate_limit_per_min: 60
+    timeout_s: 5
+    retries: 3
+    notify: false
+  web:
+    max_items: 20
+    currency: EUR
+    locale: en_US
+    rate_limit_per_min: 240
+    timeout_s: 5
+    retries: 0
+    notify: false

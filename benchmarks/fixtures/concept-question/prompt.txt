@@ -1,0 +1,1 @@
+Sin usar herramientas: ¿qué es la idempotencia en una API HTTP? Responde en 2 frases.

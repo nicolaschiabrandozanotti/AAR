@@ -1,0 +1,1 @@
+Buscá los call sites (llamadas, no la definición) de la función `resolve_tariff` en este repo. Respondé una línea `ruta:línea` por cada llamada, sin nada más.

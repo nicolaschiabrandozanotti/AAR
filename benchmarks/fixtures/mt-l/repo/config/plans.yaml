@@ -1,0 +1,16 @@
+# Included by base.yaml (loaded before base.yaml, so base.yaml wins on conflicts).
+vip:
+  max_discount_pct: 30
+plans:
+  basic:
+    monthly_fee: 99
+    seats: 5
+    support_tier: chat
+  gold:
+    monthly_fee: 0
+    seats: 1
+    support_tier: email
+  platinum:
+    monthly_fee: 49
+    seats: 1
+    support_tier: email

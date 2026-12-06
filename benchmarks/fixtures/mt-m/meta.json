@@ -1,0 +1,33 @@
+{
+ "fixture": "mt-m",
+ "seed": 2202,
+ "target_relevant_kb": 60,
+ "total_bytes": 71390,
+ "relevant_bytes": 61239,
+ "min_read_bytes": 49554,
+ "n_files": 51,
+ "n_true_entrypoints": 14,
+ "n_nonapplying_entrypoints": 5,
+ "max_hops": 4,
+ "n_decoys": 11,
+ "decoy_breakdown": {
+  "unregistered_v1_routes": 4,
+  "homonym_apply_vip": 1,
+  "lookalike_flags": 2,
+  "staging_override": 1,
+  "legacy_ini": 1,
+  "test_files": 2
+ },
+ "bytes_by_role": {
+  "chain": 45340,
+  "config": 4214,
+  "plausible": 8513,
+  "decoy": 3172,
+  "support": 1505,
+  "noise": 8646
+ },
+ "effective_cap_pct": 20,
+ "t2_flag": "vip_on_cart",
+ "t3_entrypoint": "addon.campaign",
+ "repo_sha256": "62fbe32e49ce86c0f5def8bb895e20fd0a547fb70f8a912186f65153287ef734"
+}

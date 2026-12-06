@@ -1,0 +1,1 @@
+Implementa `is_palindrome(s)` en text.py (ignora mayúsculas y caracteres no alfanuméricos). test_text.py ya existe; haz que pase.

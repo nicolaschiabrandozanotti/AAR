@@ -1,0 +1,108 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|Agent|Task|SendMessage|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Bash|WebFetch|WebSearch|LSP|Agent|SendMessage|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^aar:.*$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^aar:.*$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "SendMessage|Bash|Read|Grep|Glob|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || { command -v python >/dev/null && python -c 'import sys;sys.exit(sys.version_info<(3,9))' && command -v python; }) || exit 0; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/runtime/aar_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

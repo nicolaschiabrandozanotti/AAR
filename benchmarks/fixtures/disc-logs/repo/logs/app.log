@@ -1,0 +1,220 @@
+2026-12-03T00:00:20Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 8495)
+2026-12-03T00:01:00Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 9134)
+2026-12-03T00:01:27Z DEBUG    payments.settle: error_count=0 order=2195
+2026-12-03T00:01:29Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 9544)
+2026-12-03T00:01:31Z INFO     http: POST /v1/orders 201 4087ms
+2026-12-03T00:01:57Z INFO     http: POST /v1/orders 201 6304ms
+2026-12-03T00:02:28Z INFO     payments.settle: settling order 9313 (EUR)
+2026-12-03T00:02:45Z INFO     http: POST /v1/orders 201 1075ms
+2026-12-03T00:03:22Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6989)
+2026-12-03T00:03:45Z INFO     payments.settle: settling order 1141 (EUR)
+2026-12-03T00:04:15Z DEBUG    payments.settle: error_count=0 order=2832
+2026-12-03T00:04:47Z INFO     http: POST /v1/orders 201 1238ms
+2026-12-03T00:05:06Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6999)
+2026-12-03T00:05:46Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:06:22Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 7624)
+2026-12-03T00:06:44Z INFO     http: POST /v1/orders 201 8380ms
+2026-12-03T00:07:12Z DEBUG    payments.settle: error_count=0 order=2131
+2026-12-03T00:07:48Z INFO     payments.settle: settling order 9032 (EUR)
+2026-12-03T00:07:56Z DEBUG    payments.settle: error_count=0 order=6120
+2026-12-03T00:08:25Z DEBUG    payments.settle: error_count=0 order=3026
+2026-12-03T00:08:40Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:08:48Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 1164)
+2026-12-03T00:09:09Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 9728)
+2026-12-03T00:09:49Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6098)
+2026-12-03T00:09:56Z DEBUG    payments.settle: error_count=0 order=6552
+2026-12-03T00:10:19Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:10:37Z INFO     payments.settle: settling order 8399 (EUR)
+2026-12-03T00:10:49Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3453)
+2026-12-03T00:11:12Z INFO     http: POST /v1/orders 201 8262ms
+2026-12-03T00:11:40Z INFO     http: POST /v1/orders 201 8351ms
+2026-12-03T00:12:06Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:12:42Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:13:02Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 7794)
+2026-12-03T00:13:16Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:13:50Z DEBUG    payments.settle: error_count=0 order=9197
+2026-12-03T00:14:22Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 2671)
+2026-12-03T00:14:46Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 7346)
+2026-12-03T00:15:05Z INFO     payments.settle: settling order 6897 (EUR)
+2026-12-03T00:15:11Z INFO     http: POST /v1/orders 201 276ms
+2026-12-03T00:15:45Z DEBUG    payments.settle: error_count=0 order=2299
+2026-12-03T00:16:18Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 7924)
+2026-12-03T00:16:49Z INFO     payments.settle: settling order 4961 (EUR)
+2026-12-03T00:17:07Z INFO     payments.settle: settling order 7549 (EUR)
+2026-12-03T00:17:28Z DEBUG    payments.settle: error_count=0 order=8288
+2026-12-03T00:17:36Z DEBUG    payments.settle: error_count=0 order=7840
+2026-12-03T00:17:59Z DEBUG    payments.settle: error_count=0 order=6897
+2026-12-03T00:18:16Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:18:20Z INFO     http: POST /v1/orders 201 7328ms
+2026-12-03T00:18:52Z INFO     http: POST /v1/orders 201 2508ms
+2026-12-03T00:18:54Z INFO     payments.settle: settling order 5354 (EUR)
+2026-12-03T00:19:14Z INFO     payments.settle: settling order 2107 (EUR)
+2026-12-03T00:19:32Z INFO     http: POST /v1/orders 201 7453ms
+2026-12-03T00:19:39Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 9688)
+2026-12-03T00:20:04Z DEBUG    payments.settle: error_count=0 order=6805
+2026-12-03T00:20:16Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:20:45Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 450)
+2026-12-03T00:21:14Z DEBUG    payments.settle: error_count=0 order=4847
+2026-12-03T00:21:29Z INFO     payments.settle: settling order 6926 (EUR)
+2026-12-03T00:21:42Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6595)
+2026-12-03T00:21:57Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:22:33Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 7309)
+2026-12-03T00:22:47Z DEBUG    payments.settle: error_count=0 order=9627
+2026-12-03T00:23:05Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3585)
+2026-12-03T00:23:28Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 2085)
+2026-12-03T00:23:35Z INFO     payments.settle: settling order 5086 (EUR)
+2026-12-03T00:23:45Z INFO     payments.settle: settling order 3874 (EUR)
+2026-12-03T00:24:21Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3743)
+2026-12-03T00:24:25Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 5446)
+2026-12-03T00:24:46Z INFO     payments.settle: settling order 1794 (EUR)
+2026-12-03T00:25:09Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:25:18Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 5292)
+2026-12-03T00:25:39Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 8633)
+2026-12-03T00:25:46Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3049)
+2026-12-03T00:25:58Z ERROR    payments.settle: InvalidCurrencyError: unsupported currency code 'XQZ' for order 8841
+2026-12-03T00:26:27Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:26:46Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:26:52Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 1858)
+2026-12-03T00:26:53Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 9691)
+2026-12-03T00:27:01Z DEBUG    payments.settle: error_count=0 order=6223
+2026-12-03T00:27:36Z INFO     payments.settle: settling order 5484 (EUR)
+2026-12-03T00:27:51Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:28:15Z INFO     payments.settle: settling order 5280 (EUR)
+2026-12-03T00:28:53Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:29:23Z DEBUG    payments.settle: error_count=0 order=9828
+2026-12-03T00:29:53Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6789)
+2026-12-03T00:30:03Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:30:39Z INFO     http: POST /v1/orders 201 2273ms
+2026-12-03T00:31:06Z DEBUG    payments.settle: error_count=0 order=971
+2026-12-03T00:31:31Z DEBUG    payments.settle: error_count=0 order=133
+2026-12-03T00:31:57Z INFO     payments.settle: settling order 2794 (EUR)
+2026-12-03T00:32:37Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:32:50Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 2745)
+2026-12-03T00:33:13Z INFO     payments.settle: settling order 4356 (EUR)
+2026-12-03T00:33:26Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6916)
+2026-12-03T00:34:02Z INFO     payments.settle: settling order 5348 (EUR)
+2026-12-03T00:34:14Z INFO     http: POST /v1/orders 201 6429ms
+2026-12-03T00:34:53Z INFO     http: POST /v1/orders 201 1889ms
+2026-12-03T00:35:12Z INFO     http: POST /v1/orders 201 3726ms
+2026-12-03T00:35:42Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 9602)
+2026-12-03T00:36:00Z DEBUG    payments.settle: error_count=0 order=2958
+2026-12-03T00:36:18Z DEBUG    payments.settle: error_count=0 order=7437
+2026-12-03T00:36:55Z INFO     payments.settle: settling order 6531 (EUR)
+2026-12-03T00:37:32Z INFO     payments.settle: settling order 8071 (EUR)
+2026-12-03T00:38:06Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:38:29Z INFO     http: POST /v1/orders 201 3993ms
+2026-12-03T00:39:00Z INFO     http: POST /v1/orders 201 6663ms
+2026-12-03T00:39:27Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 2777)
+2026-12-03T00:39:59Z DEBUG    payments.settle: error_count=0 order=532
+2026-12-03T00:40:00Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 5968)
+2026-12-03T00:40:35Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:41:00Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3675)
+2026-12-03T00:41:39Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 442)
+2026-12-03T00:41:49Z INFO     http: POST /v1/orders 201 9992ms
+2026-12-03T00:42:04Z INFO     payments.settle: settling order 2774 (EUR)
+2026-12-03T00:42:36Z INFO     http: POST /v1/orders 201 8388ms
+2026-12-03T00:42:58Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 8455)
+2026-12-03T00:43:18Z DEBUG    payments.settle: error_count=0 order=9259
+2026-12-03T00:43:49Z INFO     http: POST /v1/orders 201 8405ms
+2026-12-03T00:44:15Z DEBUG    payments.settle: error_count=0 order=8660
+2026-12-03T00:44:39Z DEBUG    payments.settle: error_count=0 order=4894
+2026-12-03T00:45:13Z INFO     payments.settle: settling order 2304 (EUR)
+2026-12-03T00:45:27Z INFO     http: POST /v1/orders 201 1806ms
+2026-12-03T00:45:47Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 4499)
+2026-12-03T00:46:10Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:46:15Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 4430)
+2026-12-03T00:46:51Z DEBUG    payments.settle: error_count=0 order=7304
+2026-12-03T00:46:53Z DEBUG    payments.settle: error_count=0 order=9745
+2026-12-03T00:47:24Z DEBUG    payments.settle: error_count=0 order=6431
+2026-12-03T00:47:46Z INFO     payments.settle: settling order 3433 (EUR)
+2026-12-03T00:48:24Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 5943)
+2026-12-03T00:48:27Z DEBUG    payments.settle: error_count=0 order=9323
+2026-12-03T00:49:07Z INFO     http: POST /v1/orders 201 6505ms
+2026-12-03T00:49:26Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 9795)
+2026-12-03T00:49:32Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:49:41Z INFO     payments.settle: settling order 3313 (EUR)
+2026-12-03T00:50:02Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 8558)
+2026-12-03T00:50:34Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:50:55Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 7635)
+2026-12-03T00:51:23Z DEBUG    payments.settle: error_count=0 order=8227
+2026-12-03T00:51:35Z INFO     http: POST /v1/orders 201 6797ms
+2026-12-03T00:51:42Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:52:07Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:52:21Z INFO     payments.settle: settling order 6419 (EUR)
+2026-12-03T00:52:24Z DEBUG    payments.settle: error_count=0 order=297
+2026-12-03T00:52:42Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:53:09Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 8241)
+2026-12-03T00:53:13Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:53:39Z DEBUG    payments.settle: error_count=0 order=9878
+2026-12-03T00:54:01Z INFO     http: POST /v1/orders 201 9314ms
+2026-12-03T00:54:27Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 872)
+2026-12-03T00:54:39Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3795)
+2026-12-03T00:54:49Z ERROR    payments.settle: InvalidCurrencyError: unsupported currency code 'XQZ' for order 8841
+2026-12-03T00:55:23Z INFO     payments.settle: settling order 6879 (EUR)
+2026-12-03T00:56:00Z DEBUG    payments.settle: error_count=0 order=7682
+2026-12-03T00:56:11Z DEBUG    payments.settle: error_count=0 order=5135
+2026-12-03T00:56:25Z INFO     http: POST /v1/orders 201 9321ms
+2026-12-03T00:56:48Z DEBUG    payments.settle: error_count=0 order=6361
+2026-12-03T00:57:25Z INFO     payments.settle: settling order 524 (EUR)
+2026-12-03T00:57:28Z DEBUG    payments.settle: error_count=0 order=9934
+2026-12-03T00:57:55Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:57:57Z DEBUG    payments.settle: error_count=0 order=8179
+2026-12-03T00:58:21Z INFO     payments.settle: settling order 5190 (EUR)
+2026-12-03T00:58:32Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:58:45Z INFO     http: POST /v1/orders 201 2325ms
+2026-12-03T00:59:14Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:59:19Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T00:59:56Z DEBUG    payments.settle: error_count=0 order=4370
+2026-12-03T01:00:11Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:00:32Z INFO     http: POST /v1/orders 201 1146ms
+2026-12-03T01:00:58Z INFO     http: POST /v1/orders 201 1815ms
+2026-12-03T01:01:16Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:01:41Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:02:11Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3619)
+2026-12-03T01:02:47Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:02:58Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 8552)
+2026-12-03T01:03:01Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6956)
+2026-12-03T01:03:40Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:04:04Z INFO     payments.settle: settling order 4900 (EUR)
+2026-12-03T01:04:21Z DEBUG    payments.settle: error_count=0 order=7860
+2026-12-03T01:04:24Z DEBUG    payments.settle: error_count=0 order=4247
+2026-12-03T01:04:29Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:04:41Z INFO     http: POST /v1/orders 201 4674ms
+2026-12-03T01:05:14Z INFO     payments.settle: settling order 4472 (EUR)
+2026-12-03T01:05:24Z INFO     payments.settle: settling order 7732 (EUR)
+2026-12-03T01:05:59Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:06:16Z DEBUG    payments.settle: error_count=0 order=9700
+2026-12-03T01:06:29Z INFO     payments.settle: settling order 9406 (EUR)
+2026-12-03T01:06:58Z DEBUG    payments.settle: error_count=0 order=8760
+2026-12-03T01:07:19Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 6673)
+2026-12-03T01:07:47Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:08:12Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:08:49Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3276)
+2026-12-03T01:09:00Z DEBUG    payments.settle: error_count=0 order=8128
+2026-12-03T01:09:24Z INFO     payments.settle: settling order 8357 (EUR)
+2026-12-03T01:09:38Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3011)
+2026-12-03T01:10:11Z INFO     http: POST /v1/orders 201 7689ms
+2026-12-03T01:10:33Z INFO     payments.settle: settling order 1470 (EUR)
+2026-12-03T01:10:35Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 8190)
+2026-12-03T01:10:52Z INFO     http: POST /v1/orders 201 5791ms
+2026-12-03T01:11:06Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:11:17Z DEBUG    payments.settle: error_count=0 order=6061
+2026-12-03T01:11:39Z DEBUG    payments.settle: error_count=0 order=9393
+2026-12-03T01:11:49Z DEBUG    payments.settle: error_count=0 order=9340
+2026-12-03T01:12:07Z INFO     http: POST /v1/orders 201 5849ms
+2026-12-03T01:12:15Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:12:47Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:12:53Z INFO     payments.settle: settling order 9492 (EUR)
+2026-12-03T01:13:12Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:13:44Z DEBUG    payments.settle: error_count=0 order=737
+2026-12-03T01:13:55Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 3866)
+2026-12-03T01:14:05Z INFO     http: POST /v1/orders 201 961ms
+2026-12-03T01:14:44Z INFO     payments.fx: rate table loaded (4 currencies)
+2026-12-03T01:15:15Z INFO     payments.settle: settling order 416 (EUR)
+2026-12-03T01:15:46Z INFO     payments.settle: settling order 3316 (EUR)
+2026-12-03T01:16:15Z INFO     http: POST /v1/orders 201 7820ms
+2026-12-03T01:16:29Z INFO     payments.settle: settling order 489 (EUR)
+2026-12-03T01:16:58Z DEBUG    payments.settle: error_count=0 order=1959
+2026-12-03T01:17:15Z INFO     payments.settle: settling order 719 (EUR)
+2026-12-03T01:17:20Z WARN     common.retry: attempt 1/3 failed: connection reset by peer (recovered on attempt 2, order 5321)
+2026-12-03T01:17:59Z INFO     http: POST /v1/orders 201 1438ms
