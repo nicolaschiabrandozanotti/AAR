@@ -641,6 +641,9 @@ def main(argv=None):
         return 0
     files = select(a)
     if not files:
+        if a.json:
+            print(json.dumps({"available": False, "reason": "no sessions"}))
+            return 0
         print("no sessions", file=sys.stderr)
         return 1
     if a.routing and not a.json:

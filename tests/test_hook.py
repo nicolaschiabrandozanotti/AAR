@@ -787,7 +787,7 @@ class T(unittest.TestCase):
             ("handoff ok json str", "handoff", None, AG("implementer", "ok\nstatus: PARTIAL"), "PASS"),
             ("handoff missing", "handoff", None, AG("scout", "all done, nothing else"), "FAIL"),
             ("handoff bad value", "handoff", None, AG("auditor", "status: DONE"), "FAIL"),
-            ("handoff mid-line", "handoff", None, AG("researcher", "report; status: PASS"), "FAIL"),
+            ("handoff mid-line", "handoff", None, AG("researcher", "report; status: PASS"), "FORMAT"),
             ("handoff no colon", "handoff", None, AG("scout", "status PASS"), "FAIL"),
             ("handoff other agent", "handoff", None, AG("Explore", "no status"), None),
             ("deny edit (enforced)", "instruction", lambda: self.install(), [ED("/ws/u/p/a.py")], "PASS"),

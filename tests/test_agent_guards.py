@@ -289,24 +289,24 @@ class Canary(unittest.TestCase):
 
     def test_garbage_still_fails(self):
         for t in ("", "all done", "status: DONE", "**status: DONE**", "my status: PASS is great", "statusX: PASS",
-                  "Nico: all done", "Nico: my status PASS", "Nico: status: DONE", "Nico status: DONE", "statusPASS"):
+                  "Alex: all done", "Alex: my status PASS", "Alex: status: DONE", "Alex status: DONE", "statusPASS"):
             self.assertEqual(self.status(t)[0], "FAIL", t)
 
     def test_salutation_prefix(self):
-        for t, want in (("SubagentHandback\n\nNico: status PARTIAL. Most repos", "PARTIAL"), ("Nico, status: PASS", "PASS"),
-                        ("Nico \u2014 status: PASS", "PASS"), ("Nico \u2013 status BLOCKED", "BLOCKED"), ("Nico - status: REWORK", "REWORK"),
-                        ("**Nico**: status: BLOCKED", "BLOCKED"), ("> **Nico:** status PASS", "PASS")):
+        for t, want in (("SubagentHandback\n\nAlex: status PARTIAL. Most repos", "PARTIAL"), ("Alex, status: PASS", "PASS"),
+                        ("Alex \u2014 status: PASS", "PASS"), ("Alex \u2013 status BLOCKED", "BLOCKED"), ("Alex - status: REWORK", "REWORK"),
+                        ("**Alex**: status: BLOCKED", "BLOCKED"), ("> **Alex:** status PASS", "PASS")):
             st, cn = {}, {"checks": {}}
             H.handoff(st, cn, "aar:worker", t, "w1")
             self.assertEqual((cn["checks"]["handoff"]["status"], st["agent_status"]["w1"]), ("PASS", want), t)
-        late = "\n".join(["x"] * 15) + "\nNico: status PASS"  # same 15-line window as the decorated form
+        late = "\n".join(["x"] * 15) + "\nAlex: status PASS"  # same 15-line window as the decorated form
         self.assertEqual(self.status(late)[0], "FAIL")
         self.assertEqual(self.status("status PASS")[0], "FAIL")  # colon-less only behind a salutation
 
     def test_verdict_reports(self):
         for t, want in (("VERDICT: PASS\nfindings", "PASS"), ("**VERDICT:** NO BLOCKER\nx", "PASS"), ("Verdict: FAIL", "REWORK"),
                         ("## Verdict: NO BLOCKERS", "PASS"), ("> **Verdict**: PASS with caveats", "PASS"), ("verdict: blocked", "BLOCKED"),
-                        ("VERDICT: PARTIAL", "PARTIAL"), ("Nico, VERDICT: PASS", "PASS"), ("VERDICT: REWORK", "REWORK")):
+                        ("VERDICT: PARTIAL", "PARTIAL"), ("Alex, VERDICT: PASS", "PASS"), ("VERDICT: REWORK", "REWORK")):
             st, cn = {}, {"checks": {}}
             H.handoff(st, cn, "aar:reviewer", t, "w1")
             self.assertEqual((cn["checks"]["handoff"]["status"], st["agent_status"]["w1"]), ("PASS", want), t)

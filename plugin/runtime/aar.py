@@ -200,9 +200,26 @@ def _prev_path():
     return os.path.join(A.config_dir(), "aar-statusline-previous.json")
 
 
+def cmd_statusline_status():
+    """Read-only: no shim install, no writes."""
+    try:
+        cur = _read_settings().get("statusLine")
+    except (OSError, ValueError):
+        cur = None
+    cmd = cur.get("command") if isinstance(cur, dict) else None
+    is_aar = bool(cmd) and "statusline.py" in str(cmd)
+    wrapped = A.load_config()[0].get("statusline", {}).get("wrap_command") or None
+    print(json.dumps({"command": cmd, "is_aar": is_aar, "wrapped_command": wrapped,
+                      "previous_backup": os.path.exists(_prev_path()),
+                      "would_wrap": bool(cmd) and not is_aar,
+                      "preview": ("install would keep the current statusLine as statusline.wrap_command (--wrap)" if cmd and not is_aar
+                                  else "install would add the AAR statusLine" if not is_aar else "AAR statusLine already installed")}, indent=1))
+    return 0
+
+
 def cmd_statusline_install(wrap, apply):
     R = A.aar_home()
-    shim = A.install_shim(R, os.path.dirname(A.HERE))
+    shim = A.install_shim(R, os.path.dirname(A.HERE)) if apply else A.shim_path(R)  # preview writes nothing
     new = {"type": "command", "command": f'python3 "{shim}"'}
     try:
         cfg = _read_settings()
@@ -311,6 +328,13 @@ def cmd_doctor(a):
     return 1 if bad else 0
 
 
+_SL_ARGS = {"install": ("--wrap", "--apply"), "status": ("--json",), "uninstall": ()}
+_SL_USAGE = ("usage: aar statusline                      render the statusline from JSON on stdin\n"
+             "       aar statusline install [--wrap] [--apply]   preview (default) or write the AAR statusLine\n"
+             "       aar statusline status [--json]\n"
+             "       aar statusline uninstall")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="aar", description="Adaptive Agent Runtime")
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -335,6 +359,7 @@ def main(argv=None):
     sp.add_parser("evidence", help="evidence pack for reviewers/auditors without a shell (see `aar evidence -h`)", add_help=False)
     sp.add_parser("learn", help="per-project observed facts: show [--json] | on | off | forget [--all|KEY]", add_help=False)
     sp.add_parser("handoff", help="prepare a checkpoint and the one-line resume text for a user-run /clear", add_help=False)
+    sp.add_parser("ux", help="interactive UX backend: menu|settings|optimize|restore|lifecycle (see `aar ux -h`)", add_help=False)
     sp.add_parser("q", help="budgeted retrieval: exists|count|files|grep|def|refs|outline|range|map (see `aar q -h`)", add_help=False)
     sp.add_parser("statusline", help="no arguments: statusline (JSON on stdin); `install [--wrap] [--apply]` / `uninstall`")
     sp.add_parser("ctx", help="project context profile: inventory|plan|apply|validate|restore (see `aar ctx -h`)", add_help=False)
@@ -354,6 +379,9 @@ def main(argv=None):
     if argv[:1] in (["learn"], ["handoff"]):
         import learn, handoff
         return (learn if argv[0] == "learn" else handoff).main(argv[1:])
+    if argv[:1] == ["ux"]:
+        import ux
+        return ux.main(argv[1:])
     if argv[:1] == ["q"]:
         import retrieval
         return retrieval.main(argv[1:])
@@ -367,12 +395,19 @@ def main(argv=None):
         import doctor
         return doctor.main(argv[1:])
     if argv[:1] == ["statusline"]:
-        if argv[1:2] == ["install"]:
-            return cmd_statusline_install("--wrap" in argv, "--apply" in argv)
-        if argv[1:2] == ["uninstall"]:
-            return cmd_statusline_uninstall()
-        import statusline
-        return statusline.main()
+        if len(argv) == 1:
+            import statusline
+            return statusline.main()
+        sub, rest = argv[1], argv[2:]
+        if sub in ("-h", "--help") or (sub in _SL_ARGS and any(x in ("-h", "--help") for x in rest)):
+            print(_SL_USAGE)
+            return 0
+        if sub not in _SL_ARGS or any(x not in _SL_ARGS[sub] for x in rest) or len(set(rest)) != len(rest):
+            print(_SL_USAGE, file=sys.stderr)
+            return 2
+        if sub == "install":
+            return cmd_statusline_install("--wrap" in rest, "--apply" in rest)
+        return cmd_statusline_status() if sub == "status" else cmd_statusline_uninstall()
     a = ap.parse_args(argv)
     if a.cmd in ("allow-edit", "deny-edit") and a.ttl < 1:
         ap.error("--ttl must be an integer >= 1 (minutes)")

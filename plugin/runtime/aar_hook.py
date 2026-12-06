@@ -26,8 +26,10 @@ HANDOFF_MD = re.compile(r"(?mi)^[\s>*_`#-]*status[*_`]*\s*:\s*[*_`]*\s*(PASS|REW
 # reviewer/auditor verdict line (`VERDICT: PASS`, `**Verdict:** NO BLOCKER`), first 15 lines only; mapped to a status by VERDICT_MAP
 HANDOFF_VERDICT = re.compile(r"(?mi)^[\s>*_`#-]*(?:[\w.']+[*_`]*\s*[:,\u2014\u2013-][\s*_`]*)?verdict[*_`]*\s*:\s*[*_`]*\s*(NO\s+BLOCKERS?|PASS|FAIL|REWORK|BLOCKED|PARTIAL)\b(?![ \t]+PASS\b)")
 VERDICT_MAP = {"PASS": "PASS", "NO BLOCKER": "PASS", "NO BLOCKERS": "PASS", "FAIL": "REWORK", "REWORK": "REWORK", "BLOCKED": "BLOCKED", "PARTIAL": "PARTIAL"}
-# one-word salutation before the status (`Nico: status PARTIAL.`, `**Nico**, status: PASS`); the colon after `status` is optional only here
+# one-word salutation before the status (`Alex: status PARTIAL.`, `**Alex**, status: PASS`); the colon after `status` is optional only here
 HANDOFF_SAL = re.compile(r"(?mi)^[\s>*_`#-]*[\w.']+[*_`]*\s*[:,\u2014\u2013-][\s*_`]*status[*_`]*(?:\s*:|\s)\s*[*_`]*\s*(PASS|REWORK|BLOCKED|PARTIAL)\b")
+# status inline after a preamble (`Report for X (id). status: PARTIAL. ...`): recoverable, but a format deviation of the agent contract
+HANDOFF_INLINE = re.compile(r"(?im)\bstatus\s*:\s*[*_`]*\s*(PASS|REWORK|BLOCKED|PARTIAL)\b(?=[ \t*_`]*(?:[.;,!)\]]|$))")  # a statement ending there, not prose (`my status: PASS is great`)
 SENT_RE = re.compile(r"AAR-T-[0-9a-f]{6}")
 ERR_RE = re.compile(r"error|rechaz|reject|not found|no such|unknown agent|stopped|failed|inexistente", re.I)
 MODES = ("normal", "compact", "caveman", "caveman-lite", "precision")
@@ -114,7 +116,7 @@ def out(event, ctx):
 def setc(cn, name, status, detail="", phase="run"):
     cur = cn["checks"].get(name) or {}
     # a FAIL nobody was told about yet is not overwritten by a PASS
-    if status == "PASS" and cur.get("status") == "FAIL" and cn.get("notified", {}).get(name) != cur.get("ts"):
+    if status in ("PASS", "FORMAT") and cur.get("status") == "FAIL" and cn.get("notified", {}).get(name) != cur.get("ts"):
         return
     cn["checks"][name] = {"status": status, "ts": time.time(), "phase": phase, "detail": detail, "turn": TURN}
 
@@ -1042,7 +1044,19 @@ def handoff(st, cn, ty, text, aid=""):
             ag[aid] = status
             for k in list(ag)[:-200]:
                 del ag[k]
-        if ms:
+        fmt = False
+        if not ms:  # one unambiguous inline status in the first 15 lines = FORMAT (never PASS); conflicting/none = FAIL
+            vals = {m.group(1).upper() for m in HANDOFF_INLINE.finditer(head)}
+            if len(vals) == 1:
+                status, fmt = vals.pop(), True
+                if aid:
+                    st["agent_status"][aid] = status
+        if fmt:
+            st["handoff_fails"] = 0  # the agent did report a status: not a lost report
+            st["protocol_fails"] = st.get("protocol_fails", 0) + 1
+            EV["protocol_format"] = EV.get("protocol_format", 0) + 1
+            setc(cn, "handoff", "FORMAT", f"{ty} status inline, not on its own line (format)")
+        elif ms:
             st["handoff_fails"] = 0
             setc(cn, "handoff", "PASS", ty + (" PARTIAL" if status == "PARTIAL" else ""))
             if status == "PARTIAL":
@@ -1700,20 +1714,14 @@ def handle(ev, d, cfg, sdir, st, cn, cwd, main_agent):
             return
         get(sdir, "budget.json", {}).update(ops=0, bytes=0, warned=False)
         lines = []
-        ctx = load(os.path.join(sdir, "ctx.json"), {})
-        cur = ctx.get("state")
-        if cur in LEVELS:
-            i = LEVELS.index(cur)
-            prev = st.get("ctx_notified")
-            pi = LEVELS.index(prev) if prev in LEVELS else -1
-            if i >= 2 and i > pi:
-                lines.append(f"CTX {cur} ({ctx.get('pct')}% of auto-compact window, {ctx.get('tokens')} tok). "
-                             "Apply the context-cycle policy: if the task is finished, recommend /clear; "
-                             f"if it continues, write a checkpoint at {os.path.join(sdir, 'checkpoint.md')} and "
-                             "recommend /compact at a safe point.")
-                st["ctx_notified"] = cur
-            elif i <= 1 and prev is not None:
-                st.pop("ctx_notified")
+        try:  # context lifecycle: signals -> decision -> deduplicated notice (never raises, no subprocess)
+            import lifecycle
+            sig = lifecycle.signals(sdir, d, st, cfg, cn)
+            dec = lifecycle.evaluate(sig, cfg)
+            if lifecycle.gate(dec, st, time.time(), cfg, st.get("turns", 0)):
+                lines.append(lifecycle.render(dec, sig, lifecycle.lang(cfg)))
+        except Exception:
+            pass
         try:
             cn_ = cold_notice(d, st)
             if cn_:

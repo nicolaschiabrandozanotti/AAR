@@ -37,6 +37,7 @@ def canary(ck, now):
         for c in checks.values():
             if isinstance(c, dict):
                 s = str(c.get("status") or "UNKNOWN")
+                s = "PASS" if s == "FORMAT" else s  # FORMAT is a protocol deviation, not a canary failure; it goes stale like PASS
                 ts = num(c.get("ts")) or 0
                 rows.append((("STALE" if s == "PASS" and now - ts > 1800 else s), ts))
     if not rows:
@@ -89,11 +90,11 @@ def render(raw, now=None):
         lvl = max(lvl, 3 if tok >= tc else 2 if tok >= tw else 1 if tok >= tm else 0)
     sd = os.path.join(R, "state", sid)
     cs = cnt = ""
-    cts, deg, hf, enf, cmp_ = 0, False, 0, 0, 0
+    cts, deg, hf, enf, cmp_, pfmt = 0, False, 0, 0, 0, 0
     if sid and os.path.isdir(sd):
         cs, cnt, cts, deg = canary(A.load_json(os.path.join(sd, "canary.json"), {}), now)
         stt = A.load_json(os.path.join(sd, "state.json"), {})
-        cmp_, hf = stt.get("compactions") or 0, stt.get("handoff_fails") or 0
+        cmp_, hf, pfmt = stt.get("compactions") or 0, stt.get("handoff_fails") or 0, stt.get("protocol_fails") or 0
         enf = A.load_json(os.path.join(sd, "events.json"), {}).get("enforcement_blocks") or 0
     if sid and (pct is not None or tok is not None):
         try:
@@ -108,14 +109,21 @@ def render(raw, now=None):
         except OSError:
             pass
     off = os.path.exists(os.path.join(R, "OFF"))
-    # DEGRADED only from context signals: instruction FAIL (drift), compaction FAIL (summary lost the task id), handoff FAIL twice in a row.
+    # DEGRADED only from context signals: instruction FAIL (drift), compaction FAIL (summary lost the task id), handoff FAIL twice in a row (only with context evidence: a compaction or level >= WARNING).
     # Enforcement blocks (ENF) and other FAILs (scope) are not context degradation; a canary PASS never makes it healthier.
-    disp = "AAR OFF" if off else "DEGRADED" if deg or hf >= 2 else NAMES[lvl]
+    disp = "AAR OFF" if off else "DEGRADED" if (deg and (cmp_ >= 1 or lvl >= 2)) or (hf >= 2 and (cmp_ >= 1 or lvl >= 2)) else NAMES[lvl]
     head = model + (f"·{eff}" if eff else "")
     ctx = "CTX N/A" if pct is None else f"CTX {int(pct)}%" + (f" {tok // 1000}k" if tok is not None else "")
     line = f"{head} | {ctx} | {disp}"
-    if cs:
-        line += f" | CANARY {cs} {cnt}" + (f" {int((now - cts) // 60)}m" if cts > 0 else "")
+    if cs:  # four distinct dimensions: coverage (+ worst only if STALE/UNKNOWN), protocol deviations, real failures; context health is CTX/state
+        n, t = cnt.split("/")
+        line += f" | canary {n}/{t} checked" + (f" {cs}" if cs in ("STALE", "UNKNOWN") else "") + (f" {int((now - cts) // 60)}m" if cts > 0 else "")
+        if pfmt:
+            line += f" | proto {pfmt} fmt"
+        fails = [k for k, c in (A.load_json(os.path.join(sd, "canary.json"), {}).get("checks") or {}).items()
+                 if isinstance(c, dict) and c.get("status") == "FAIL"]
+        if fails:
+            line += " | FAIL " + ",".join(fails)
     line += f" | CMP {cmp_}"
     if enf:
         line += f" | ENF {enf}"

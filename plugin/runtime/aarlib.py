@@ -172,6 +172,10 @@ SCHEMA = {  # key -> (type, min, max); prices/roles are validated by rule below
     "serialization.toon_min_rows": (INT, 2, 10000),
     "run.enabled": ("bool", 0, 1),
     "run.budget": (INT, 500, 10_000_000),
+    "lifecycle.cooldown_turns": (INT, 1, 50),
+    "lifecycle.cooldown_minutes": (INT, 1, 240),
+    "lifecycle.snooze_minutes": (INT, 5, 480),
+    "lifecycle.growth_window": (INT, 2, 50),
     "_comment": ("str", 0, 2000), "communication_note": ("str", 0, 2000), "prices_note": ("str", 0, 2000), "roles_note": ("str", 0, 2000),  # documentation
 }
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
@@ -209,6 +213,11 @@ def check_value(p, v):
         return None if v in ("off", "record", "advisory") else f"{key}: must be off, record or advisory, got {v!r}"
     if key == "search_coach.mode":
         return None if v in ("off", "advisory") else f"{key}: must be off or advisory, got {v!r}"
+    if key == "ux.protect":  # names the optimizer must never propose (hand-edited in config.json; not settable from the UI)
+        ok = isinstance(v, list) and len(v) <= 100 and all(isinstance(x, str) and 0 < len(x) < 200 for x in v)
+        return None if ok else f"{key}: must be a list of up to 100 non-empty names (< 200 chars)"
+    if key == "ux.lang":
+        return None if v in ("auto", "en", "es") else f"{key}: must be auto, en or es, got {v!r}"
     if key == "profile":
         return None if v in PROFILES else f"{key}: must be {', '.join(PROFILES)}, got {v!r}"
     if p[0] == "profiles" and len(p) in (2, 3) and p[1] in PROFILES:  # project settings written by `aar profile apply`
@@ -451,6 +460,10 @@ def eff_bump(mech, once=None, lock_s=3.0, **counts):
 
 
 # ---- stable statusline shim ----
+def shim_path(home):
+    return os.path.join(home, "bin", "statusline.py")
+
+
 def install_shim(home, plugin_root):
     """AAR_HOME/plugin_root = current plugin root; AAR_HOME/bin/{statusline.py,aar} = shims that run the runtime found there.
     The settings.json statusLine command points at the shim, so it does not change with the plugin version."""
@@ -466,8 +479,7 @@ def install_shim(home, plugin_root):
             atomic_write(dst, code)
         if name == "aar" and not os.access(dst, os.X_OK):
             os.chmod(dst, 0o755)
-    dst = os.path.join(home, "bin", "statusline.py")
-    return dst
+    return shim_path(home)
 
 
 def load_text(path):

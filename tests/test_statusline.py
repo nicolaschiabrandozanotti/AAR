@@ -60,27 +60,29 @@ class T(unittest.TestCase):
     def test_canary_aggregate(self):
         now = time.time()
         P = lambda ts=None: {"status": "PASS", "ts": ts or now}
-        self.chk({"a": P(), "b": {"status": "NOT_CHECKED", "ts": now}}, IN10, r"HEALTHY.*CANARY PASS 1/2 0m", "DEGRADED")
-        self.chk({"a": P(), "instruction": {"status": "FAIL", "ts": now}}, IN10, r"DEGRADED.*CANARY FAIL 2/2", "HEALTHY")
-        self.chk({"compaction": {"status": "UNKNOWN", "ts": now}}, IN10, r"HEALTHY.*CANARY UNKNOWN", "DEGRADED")  # missing data never degrades
-        self.chk({"compaction": {"status": "FAIL", "ts": now}}, IN10, r"DEGRADED.*CANARY FAIL", "HEALTHY")
+        self.chk({"a": P(), "b": {"status": "NOT_CHECKED", "ts": now}}, IN10, r"HEALTHY.*canary 1/2 checked 0m", "DEGRADED")
+        self.chk({"a": P(), "instruction": {"status": "FAIL", "ts": now}}, IN10, r"HEALTHY.*canary 2/2 checked.*FAIL instruction", "DEGRADED")
+        self.chk({"compaction": {"status": "UNKNOWN", "ts": now}}, IN10, r"HEALTHY.*canary 1/1 checked UNKNOWN", "DEGRADED")  # missing data never degrades
+        self.chk({"compaction": {"status": "FAIL", "ts": now}}, IN10, r"HEALTHY.*FAIL compaction", "DEGRADED")
         self.chk({"scope": {"status": "FAIL", "ts": now}, "handoff": {"status": "FAIL", "ts": now}}, IN10,
-                 r"HEALTHY.*CANARY FAIL 2/2", "DEGRADED")
+                 r"HEALTHY.*canary 2/2 checked.*FAIL (scope,handoff|handoff,scope)", "DEGRADED")
         hf = {"handoff": {"status": "FAIL", "ts": now}}
         self.wr("state.json", {"handoff_fails": 1})
-        self.chk(hf, IN10, r"HEALTHY.*CANARY FAIL", "DEGRADED")
+        self.chk(hf, IN10, r"HEALTHY.*FAIL handoff", "DEGRADED")
         self.wr("state.json", {"handoff_fails": 2})
-        self.chk(hf, IN10, r"DEGRADED.*CANARY FAIL", "HEALTHY")
+        self.chk(hf, IN10, r"HEALTHY.*FAIL handoff", "DEGRADED")  # no context evidence: failures only
+        self.wr("state.json", {"handoff_fails": 2, "compactions": 1})
+        self.chk(hf, IN10, r"DEGRADED.*FAIL handoff", "HEALTHY")
         os.remove(os.path.join(self.sd, "state.json"))
-        self.chk({"a": P(now - 3600)}, IN10, r"CANARY STALE 1/1 60m")
-        self.chk({"a": {"status": "UNKNOWN", "ts": now}, "b": P()}, IN10, r"CANARY UNKNOWN 2/2")
-        self.chk({"a": {"status": "NOT_CHECKED", "ts": now}}, IN10, r"CANARY NOT_CHECKED 0/1", r" 0m")
-        self.chk({"a": P()}, '{"session_id":"ok1","context_window":{"used_percentage":75}}', r"WARNING.*CANARY PASS", "HEALTHY")
+        self.chk({"a": P(now - 3600)}, IN10, r"canary 1/1 checked STALE 60m")
+        self.chk({"a": {"status": "UNKNOWN", "ts": now}, "b": P()}, IN10, r"canary 2/2 checked UNKNOWN")
+        self.chk({"a": {"status": "NOT_CHECKED", "ts": now}}, IN10, r"canary 0/1 checked", r" 0m")
+        self.chk({"a": P()}, '{"session_id":"ok1","context_window":{"used_percentage":75}}', r"WARNING.*canary 1/1 checked", "HEALTHY")
 
     def test_enf_separate_and_not_degrading(self):
         self.wr("events.json", {"enforcement_blocks": 3, "policy_violations": 1})
         self.chk({"instruction": {"status": "PASS", "ts": time.time(), "detail": "enforced"}}, IN10,
-                 r"HEALTHY.*CANARY PASS 1/1.*CMP 0 \| ENF 3", "DEGRADED")
+                 r"HEALTHY.*canary 1/1 checked 0m.*CMP 0 \| ENF 3", "DEGRADED")
         self.wr("events.json", {"enforcement_blocks": 0})
         self.assertNotIn("ENF", self.run_(IN10))
 

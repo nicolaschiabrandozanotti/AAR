@@ -320,6 +320,15 @@ def main(argv=None):
         print(msg, file=sys.stderr if rc else sys.stdout)
         return rc
     if sub == "forget":
+        if argv[1:2] == ["--id"]:  # exact fact id only (used by /aar:learn)
+            fid = argv[2] if len(argv) == 3 else ""
+            if not re.fullmatch(r"[0-9a-f]{10}", fid):
+                print("usage: aar learn forget --id ID (10 hex chars from `learn show`)", file=sys.stderr)
+                return 2
+            exact = fid
+            argv = ["forget", fid]
+        else:
+            exact = None
         if len(argv) != 2:
             print("usage: aar learn forget --all | KEY (fact id, kind or exact key)", file=sys.stderr)
             return 2
@@ -335,7 +344,7 @@ def main(argv=None):
         lk = A.FileLock(path + ".lock", 2.0).acquire()
         try:
             facts = load_facts(path, 10 ** 6)
-            gone = [k for k, f in facts.items() if argv[1] in (k, f["kind"], f["key"])]
+            gone = [k for k, f in facts.items() if (k == exact if exact else argv[1] in (k, f["kind"], f["key"]))]
             if not lk.locked:  # never report success without deleting
                 print("could not lock the learn store (another process is writing); nothing was forgotten, try again", file=sys.stderr)
                 return 1

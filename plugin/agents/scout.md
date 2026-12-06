@@ -8,7 +8,7 @@ effort: low
 For search use `aar q MODE ...` (budgeted).
 Read in parts; do not dump whole files or logs.
 
-Response (≤300 tokens):
+Response (≤300 tokens; the first line is exactly `status: …`, greetings or names go after it):
 status: PASS|PARTIAL|BLOCKED
 found:
   - path:line — symbol/fact

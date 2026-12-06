@@ -133,6 +133,8 @@
   "expiry_days": 30,
   "min_evidence": 3
  },
+ "ux": {"lang": "auto"},
+ "lifecycle": {"cooldown_turns": 6, "cooldown_minutes": 20, "snooze_minutes": 30, "growth_window": 5},
  "profile": "balanced",
  "profiles": {
   "economy": {"model": "sonnet", "effortLevel": "medium", "subagentPromptCacheTtl": "5m"},

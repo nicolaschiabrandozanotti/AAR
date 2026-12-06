@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-06
+
+Interactive UX over the existing engine. Defaults unchanged. Details: [docs/interactive-ux.md](docs/interactive-ux.md).
+
+### Added
+- Control Center and 13 manual skills `/aar:menu optimize config skills plugins metrics doctor learn statusline context handoff restore help` (plus legacy `/aar:aar-status`). All are `disable-model-invocation: true` (no startup description cost); en/es, text fallback when `AskUserQuestion` is unavailable.
+- Optimizer wizard (`/aar:optimize`): per-component matrix with classes RECOMMENDED/CANDIDATE/PROTECTED/IN_USE/UNKNOWN and ESTIMATE token figures (chars/4); token-bound two-step confirmation; strict re-check of the plan before applying (stale, tampered, other-project or concurrently modified plans are refused); whole-file restore with `modified-since` state.
+- Context lifecycle manager (advisory, always on, no enable switch): deduplicated notices with cooldown and snooze; `prepare_clear` recommended after 1 or more compactions and at EXHAUSTED (handoff, then `/clear`); defers while an implementer runs. AAR never runs `/clear` or `/compact`.
+- Protocol vs context separation: handoff judgement PASS/FORMAT/FAIL (FORMAT = status recovered but not on its own line; it no longer counts as a context signal or yields DEGRADED); statusline shows context health, canary coverage, protocol format deviations and real failures separately. Output change: the canary segment `CANARY X n/t` is now `canary n/t checked ...`.
+- Handoff: `aar handoff --json`, `--goal --next --notes --pending --issues`, `--stdin-json`; best-effort secret redaction; files written 0600.
+- Curated settings (`/aar:config`) with validated ranges; config keys `ux.lang`, `ux.protect`, `lifecycle.cooldown_turns|cooldown_minutes|snooze_minutes|growth_window`.
+- `benchmarks/ux_overhead.py` and `docs/ux-overhead.json`: `policy.md` identical and startup-visible bytes identical versus v1.2.0.
+
+### Fixed
+- Pre-existing since v1.2.0: `aar statusline install` preview (no `--apply`) and `statusline install -h` no longer repoint AAR_HOME/plugin_root or rewrite AAR_HOME/bin.
+- Strict argument handling for `aar statusline`: `-h/--help` prints usage (exit 0, no side effects); unknown subcommands or arguments are a usage error (exit 2).
+
+### Known limitations
+- `/aar:menu` points to the next slash command instead of launching its flow.
+- Interactive `AskUserQuestion` was exercised by the maintainer for plugin load, `/aar:menu` navigation, `/aar:optimize` multi-select, classification and per-component estimates (Claude Code 2.1.337, 2026-12-06, maintainer-reported). Apply and restore through `AskUserQuestion` were NOT completed in that interactive smoke and are covered by deterministic tests only.
+- `task_finished` is not wired to the lifecycle.
+- `SubagentStop` `decision: block` was evaluated and not implemented.
+- MCP management is not supported.
+- Handoff redaction is best-effort.
+
 ## [1.2.0] - 2026-12-06
 
 Final release. Same scope as 1.2.0-rc.1 (artifact kept in dist/1.2.0-rc.1) plus the release-close fixes below; no new features.
@@ -57,7 +82,7 @@ Patch over 1.1.0. No savings or performance figure is claimed (tokens, cost or q
 - The output filter stays off.
 
 ### Fixed (canary false positives, reproduced from real local state)
-- A subagent report that starts with a one-word salutation (`Nico: status PARTIAL.`, `Nico, status: PASS`, `**Nico** - status BLOCKED`) is accepted as a handoff status within the first 15 lines; the colon after `status` is optional only behind a salutation. `status: DONE`, `my status: PASS is great`, `Nico: all done` still fail.
+- A subagent report that starts with a one-word salutation (`Alex: status PARTIAL.`, `Alex, status: PASS`, `**Alex** - status BLOCKED`) is accepted as a handoff status within the first 15 lines; the colon after `status` is optional only behind a salutation. `status: DONE`, `my status: PASS is great`, `Alex: all done` still fail.
 - A basename `checkpoint*.md` (any case) is documentation-exempt like README/CHANGELOG, so the orchestrator writing an authorized checkpoint outside the project no longer counts policy violations. It does not override the protected paths (AAR_HOME and runtime dir, `settings*.json`, skills/agents, plugins/hooks, config `CLAUDE.md`, code extensions).
 - A Bash write to a plain `$VAR`/`${VAR}` destination that the hook cannot expand and that the same command does not assign (`> "$OUT/notes.txt"`, `tee ${DEST}/a.txt`) no longer produces an advisory and a policy violation; the `instruction` check is recorded as `UNKNOWN` (detail `bash <verb> unresolved destination`, never the command) unless it is already `FAIL`. Command substitution (`$(...)`, backticks), variables assigned in the same command and undeterminable targets (`patch`, `git apply`, `rm` without operands) keep the advisory and the violation, and an unresolved target that ends in a code extension or lands in a global instruction directory is still denied.
 - `checkpoint*.md` is not exempt inside a `.claude` directory (project `commands`, `agents`, `skills`).

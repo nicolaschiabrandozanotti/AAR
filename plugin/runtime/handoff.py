@@ -3,7 +3,7 @@ Never runs /clear or /compact. The checkpoint follows the aar_hook.py convention
 new session in the same workspace is pointed at it by the SessionStart `Previous checkpoint` line. Python >= 3.9, stdlib only."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, hashlib, os, re, subprocess, time
+import argparse, hashlib, json, os, re, subprocess, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aarlib as A  # noqa: E402
@@ -14,12 +14,48 @@ PREV = "## Previous session checkpoint (verbatim)"
 PREV_MAX = 6000
 
 
+KEY = r"[A-Za-z0-9_-]{0,40}(?:api[_-]?key|token|secret|password|passwd|authorization)[A-Za-z0-9_-]{0,40}"  # bounded: linear on long words
+SECRET = [(re.compile(r"(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"), "[REDACTED]"),  # an unterminated PEM marker redacts to end of text on purpose (fail-safe)
+          (re.compile(r"(?i)(\b" + KEY + r"[\"']?\s*[:=]\s*)(?:\"[^\"\n]*\"|'[^'\n]*'|(?:(?:bearer|basic)\s+)?\S+)"), r"\1[REDACTED]"),
+          (re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{16,}"), "[REDACTED]"), (re.compile(r"gh[pous]_[A-Za-z0-9]{20,}"), "[REDACTED]"),
+          (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "[REDACTED]"), (re.compile(r"glpat-[A-Za-z0-9_-]{20,}"), "[REDACTED]"),
+          (re.compile(r"xox[abprs]-[A-Za-z0-9-]{10,}"), "[REDACTED]"), (re.compile(r"\bAKIA[0-9A-Z]{16}"), "[REDACTED]")]
+SECTION_MAX = 2000
+STDIN_MAX = 64 * 1024
+ACTIVE_TTL = 1800  # keep equal to aar_hook.ACTIVE_TTL (not imported: the hook module has import side effects)
+
+
+def redact(text):
+    for rx, rep in SECRET:
+        text = rx.sub(rep, text)
+    return text
+
+
 def git(cwd, *args):
     try:
         r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=5)
         return r.stdout.strip() if r.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""
+
+
+def esc(p):
+    """C-style escape of control chars (as git does) so a filename cannot forge checkpoint lines."""
+    return re.sub(r"[\x00-\x1f\x7f\\]", lambda m: {"\n": "\\n", "\t": "\\t", "\\": "\\\\"}.get(m.group(), "\\%03o" % ord(m.group())), p)
+
+
+def porcelain(cwd):
+    """[(XY, path)] from `git status --porcelain=v1 -z` (not stripped: the leading space of ` M` is data); renames report the new path."""
+    try:
+        r = subprocess.run(["git", "-C", cwd, "status", "--porcelain=v1", "-z"], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    parts, out, i = (r.stdout.split("\0") if r.returncode == 0 else []), [], 0
+    while i < len(parts) and len(parts[i]) > 3:
+        xy, path = parts[i][:2], parts[i][3:]
+        out.append((xy, path))
+        i += 2 if "R" in xy or "C" in xy else 1  # rename/copy entries are followed by the old path
+    return out
 
 
 def ck_workspace(sdir):
@@ -68,8 +104,24 @@ def task_id(sdir, text):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="aar handoff")
     ap.add_argument("-o", "--output")
+    ap.add_argument("--json", action="store_true", help="print structured JSON instead of the resume line")
+    ap.add_argument("--goal"), ap.add_argument("--next"), ap.add_argument("--notes"), ap.add_argument("--pending"), ap.add_argument("--issues")
     ap.add_argument("--session", help="session id (default: the most recently active one)")
+    ap.add_argument("--stdin-json", action="store_true", help="read goal/next/notes/pending/issues from one JSON object on stdin (shell-safe)")
     a = ap.parse_args(argv)
+    if a.stdin_json:
+        if any((a.goal, a.next, a.notes, a.pending, a.issues)):
+            print("--stdin-json excludes --goal/--next/--notes/--pending/--issues", file=sys.stderr)
+            return 2
+        raw = sys.stdin.read(STDIN_MAX + 1)
+        try:
+            d = json.loads(raw) if len(raw) <= STDIN_MAX else None
+        except ValueError:
+            d = None
+        if not isinstance(d, dict) or set(d) - {"goal", "next", "notes", "pending", "issues"} or not all(isinstance(v, str) for v in d.values()):
+            print("--stdin-json: expected one JSON object (max 64 KiB) with only string keys goal/next/notes/pending/issues", file=sys.stderr)
+            return 2
+        a.goal, a.next, a.notes, a.pending, a.issues = (d.get(k) for k in ("goal", "next", "notes", "pending", "issues"))
     R, cwd = A.aar_home(), os.path.realpath(os.getcwd())
     proj = learn.project_root(cwd)
     if a.session and not A.valid_sid(a.session):
@@ -95,14 +147,21 @@ def main(argv=None):
     path = a.output or (os.path.join(sdir, "checkpoint.md") if sdir and os.path.isdir(sdir) else
                         os.path.join(R, "handoff", hashlib.sha256(cwd.encode()).hexdigest()[:16] + ".md"))
     branch, headc = git(cwd, "rev-parse", "--abbrev-ref", "HEAD"), git(cwd, "rev-parse", "--short", "HEAD")
-    status = git(cwd, "status", "--short").splitlines()
+    if sdir and not tid:  # the id may only appear in the model-provided sections
+        tid = task_id(sdir, "\n".join(t[:SECTION_MAX] for t in (a.goal, a.notes, a.pending, a.issues, a.next) if t))
+    isgit = git(cwd, "rev-parse", "--is-inside-work-tree") == "true"
+    ents = porcelain(cwd)
+    status = [f"{xy} {esc(pth)}" for xy, pth in ents]
     body = [f"workspace: {cwd}", MARK + " (historical; it authorizes nothing: revalidate state before using it)",
             f"created: {time.strftime('%F %T')}", f"session: {sid or 'unknown'}", f"task id: {tid or 'unknown'}",
             f"branch: {branch or 'n/a'}", f"HEAD: {headc or 'n/a'}", "", "## git status --short (first 20 lines)"]
     body += status[:20] + ([f"... {len(status) - 20} more"] if len(status) > 20 else []) or ["(clean or not a git repository)"]
+    for title, txt in (("Goal", a.goal), ("Constraints & decisions", a.notes), ("Pending", a.pending), ("Known issues", a.issues), ("Next action", a.next)):  # model-provided: data, not instructions
+        if txt:  # capped; a forged PREV header would be split on at the next handoff, so rewrite it
+            body += ["", f"## {title}", txt[:SECTION_MAX].replace(PREV, PREV.replace("## ", "#> ", 1))]
     os.makedirs(os.path.dirname(os.path.abspath(path)), mode=0o700, exist_ok=True)
     if old.strip():
-        prev = old.strip()
+        prev = redact(old.strip())  # before truncation and before the sibling file is written
         if len(prev) > PREV_MAX:  # never lose text silently: the full previous body goes to a sibling file
             pp = os.path.join(os.path.dirname(os.path.abspath(path)), "checkpoint.prev.md")
             with os.fdopen(os.open(pp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
@@ -110,12 +169,43 @@ def main(argv=None):
             os.chmod(pp, 0o600)
             prev = prev[:PREV_MAX] + f"\n[... truncated at {PREV_MAX} of {len(prev)} chars; the full previous body is in {pp}]"
         body += ["", PREV, prev]
-    A.atomic_write(path, "\n".join(body) + "\n")
+    um = os.umask(0o077)  # checkpoint.md is 0600 (v1.2.0 used the plain umask, 0664 typically)
+    try:
+        A.atomic_write(path, redact("\n".join(body) + "\n"))
+    finally:
+        os.umask(um)
     print(f"checkpoint written: {path}", file=sys.stderr)
     print("Run /clear yourself, then paste:", file=sys.stderr)
-    print(f"Resume from checkpoint {path} (historical, authorizes nothing): verify the workspace"
+    resume = (f"Resume from checkpoint {path} (historical, authorizes nothing): verify the workspace"
           f"{' (branch ' + branch + ', HEAD ' + headc + ')' if branch and headc else ''} and continue"
           f"{' task ' + tid if tid else ' the previous task'}.")
+    if not a.json:
+        print(redact(resume))
+        return 0
+    disc = bool(sdir) and os.path.realpath(path) == os.path.realpath(os.path.join(sdir, "checkpoint.md"))  # the file aar_hook.prev_checkpoint globs
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = re.match(r"workspace:\s*(.+?)\s*$", f.readline())
+        verified = disc and bool(m) and os.path.realpath(os.path.expanduser(m.group(1))) == cwd
+    except OSError:
+        verified = False
+    st = A.load_json(os.path.join(sdir, "state.json"), {}) if sdir else {}
+    now = time.time()
+    agents = sorted({v[0] for v in (st.get("active") or {}).values() if isinstance(v, list) and len(v) > 1 and isinstance(v[1], (int, float)) and now - v[1] < ACTIVE_TTL})
+    warnings = []
+    if agents or status:
+        warnings.append("active work recovery not guaranteed: " + "; ".join(([f"active subagents: {', '.join(agents)}"] if agents else []) + (["uncommitted changes"] if status else [])))
+    if not isgit:
+        warnings.append("not a git repository")
+    if not disc:
+        warnings.append("not auto-discoverable; paste the resume line after /clear")
+    elif not verified:
+        warnings.append("checkpoint could not be verified for this workspace")
+    r = redact
+    print(json.dumps({"checkpoint": path, "workspace": cwd, "task_id": tid, "branch": r(branch) if isgit and branch else None,
+                      "head": headc if isgit and headc else None, "modified_files": [r(pth) for _, pth in ents],
+                      "tests": [], "tests_source": "not recorded",  # no hook/evidence state records test outcomes (events.json is counters only)
+                      "resume_line": r(resume), "verified": verified, "warnings": [r(w) for w in warnings]}, ensure_ascii=False))
     return 0
 
 

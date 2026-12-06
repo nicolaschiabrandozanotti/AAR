@@ -54,6 +54,19 @@ All stdlib, no network, no model calls; a failure falls back to the raw behavior
 | `runtime/doctor.py` | `aar doctor ...` | ACTIVE. Read-only audits. |
 | `plugin/bin/aar` | bare `aar` on the Bash PATH | ACTIVE. Shim to `runtime/aar.py` of the same install. |
 
+## Interactive UX layer (1.3.0)
+
+Thin layer over the modules above, detail in [interactive-ux.md](interactive-ux.md). Manual plugin skills (`plugin/skills/<name>/SKILL.md`, `disable-model-invocation: true`) pre-execute read-only `aar ux ...` commands and talk to the user with `AskUserQuestion`; mutations are two-step (`preview` writes a plan file and returns a token that is the hash of that file; `apply` re-checks it and the target's `before_sha`) and pass through Claude Code's permission prompt.
+
+| Module | Role |
+|---|---|
+| `runtime/ux.py` | `aar ux menu|settings`: menu pages, en/es strings, curated settings; dispatches the rest. |
+| `runtime/ux_optimize.py` | `aar ux optimize|restore`: scan, classification, preview/apply over `profiles.py`, restore list. |
+| `runtime/lifecycle.py` | Signals, state, deduplicated notice; called from the `UserPromptSubmit` branch of `aar_hook.py`; `aar ux lifecycle status|snooze`. |
+| `runtime/handoff.py` | `--json`, sections, redaction, `--stdin-json`. |
+
+State added under `AAR_HOME`: `ux/plans/<token>.json` (0600, short-lived) and `lc_*` keys in the session `state.json`.
+
 ## Security boundaries
 
 Native Claude Code permissions are the real boundary. AAR hooks are heuristic guardrails, not a sandbox. See [SECURITY.md](../SECURITY.md).

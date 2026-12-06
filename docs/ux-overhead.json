@@ -1,0 +1,86 @@
+{
+ "base": "v1.2.0",
+ "note": "measured on one machine, synthetic state; see docs/interactive-ux.md",
+ "policy_md_bytes": {
+  "base": 2122,
+  "now": 2122,
+  "delta": 0
+ },
+ "startup_visible_description_bytes": {
+  "base": {
+   "skills": 0,
+   "agents": 1060,
+   "commands": 27,
+   "manual_skills_not_loaded": 0,
+   "total": 1087
+  },
+  "now": {
+   "skills": 0,
+   "agents": 1060,
+   "commands": 27,
+   "manual_skills_not_loaded": 787,
+   "total": 1087
+  }
+ },
+ "new_persistent_state": {
+  "ux_lifecycle_config_defaults_bytes": 126,
+  "optimizer_plan": {
+   "selected": 3,
+   "plan_file_bytes": 1287,
+   "plan_lifetime": "deleted after apply; ignored after 3600 s"
+  }
+ },
+ "hook_latency_user_prompt_submit": {
+  "no_ctx_json_healthy": {
+   "base": {
+    "median_ms": 59.3,
+    "p90_ms": 66.8,
+    "n": 50
+   },
+   "now": {
+    "median_ms": 52.4,
+    "p90_ms": 59.4,
+    "n": 50
+   },
+   "delta_median_ms": -6.9,
+   "delta_p90_ms": -7.4,
+   "lifecycle_notices_emitted_incl_warmup": {
+    "base": 0,
+    "now": 0
+   }
+  },
+  "ctx_90pct_critical": {
+   "base": {
+    "median_ms": 56.7,
+    "p90_ms": 60.9,
+    "n": 50
+   },
+   "now": {
+    "median_ms": 51.6,
+    "p90_ms": 57.6,
+    "n": 50
+   },
+   "delta_median_ms": -5.1,
+   "delta_p90_ms": -3.3,
+   "lifecycle_notices_emitted_incl_warmup": {
+    "base": 0,
+    "now": 1
+   }
+  },
+  "state_after_synthetic_run": {
+   "prompts": 52,
+   "scenario": "ctx_90pct_critical",
+   "base": {
+    "state_json_bytes": 192,
+    "lc_keys_bytes": {}
+   },
+   "now": {
+    "state_json_bytes": 481,
+    "lc_keys_bytes": {
+     "lc_samples": 140,
+     "lc_last": 120
+    }
+   }
+  }
+ }
+}

@@ -9,7 +9,7 @@ You own the whole cycle (relevant discovery, reproduction, change, tests, valida
 For search use `aar q MODE ...` (budgeted).
 In a shared worktree never run git stash/reset/checkout/clean/restore or commit -a; stage only your own paths.
 
-Response (≤700 tokens):
+Response (≤700 tokens; the first line is exactly `status: …`, greetings or names go after it):
 status: PASS|REWORK|BLOCKED|PARTIAL
 summary: 1-2 lines
 changed: [paths]
