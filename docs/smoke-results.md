@@ -17,7 +17,7 @@ Same isolation as above, one invocation per case, no reruns, run with `benchmark
 
 | Case | Result | Cost (USD, API list equiv.) | Finding |
 |---|---|---|---|
-| S2 loop guard | PASS | 0.1464 | Three Bash calls with the identical command and descriptions "attempt one/two/three". `loop.json` held one signature (`694ba3d155623bf5`) with count 3 and notified=1; `events.json` loop_repeats 1, loop_advisories 1. Exactly one `AAR loop guard` notice, after the 3rd call, none before. Session 1aae850b-5c01-4260-b0da-b97cf0508c2b. |
-| S3 search coach | PASS | 0.0438 | `grep -rn TODO .` was followed by exactly one `AAR search coach` recursive-grep advisory; `grep -rn FIXME .` got none; nothing denied. Session 104b4a57-acff-4209-9024-c4748ab70ed4. |
+| S2 loop guard | PASS | 0.1464 | Three Bash calls with the identical command and descriptions "attempt one/two/three". `loop.json` held one signature (`694ba3d155623bf5`) with count 3 and notified=1; `events.json` loop_repeats 1, loop_advisories 1. Exactly one `AAR loop guard` notice, after the 3rd call, none before. Session identifier omitted from public documentation. |
+| S3 search coach | PASS | 0.0438 | `grep -rn TODO .` was followed by exactly one `AAR search coach` recursive-grep advisory; `grep -rn FIXME .` got none; nothing denied. Session identifier omitted from public documentation. |
 
 Total USD 0.1901 for 2 invocations (API list-price equivalent). Effect on subscription quota is not observable and is not claimed. Both features now default to `advisory`; this shows activation, not savings.

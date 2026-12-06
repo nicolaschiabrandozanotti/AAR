@@ -18,16 +18,18 @@ claude plugin marketplace add <path-to-extracted-dir>
 claude plugin install aar@aar
 ```
 
-`claude plugin marketplace add` also takes a GitHub repo (`nicolaschiabrandozanotti/adaptive-agent-runtime`), but that follows the repository head, not a pinned version; prefer the artifact.
+`claude plugin marketplace add` also takes a GitHub repo (`nicolaschiabrandozanotti/AAR`), but that follows the repository head, not a pinned version; prefer the artifact.
 
 ### Verify
 
 1. `claude plugin list` shows `aar@aar` enabled.
-2. Run `aar doctor` (invocation: see the README, "Running the CLI"; after the first session: `python3 ~/.claude/plugins/data/aar-aar/bin/aar doctor`, where `aar-aar` is the data directory name, i.e. `<plugin>-<marketplace>`; before it, `python3 "$(ls -d ~/.claude/plugins/cache/aar/aar/* | tail -1)/runtime/aar.py" doctor`). Expect `OK` for Python, plugin enabled, plugin cache, writable data directory and valid config. `WARN` lines (statusline not wired, runtime off) are informational.
+2. Run `aar doctor` (invocation: see the README, "Quick start"; after the first session: `python3 ~/.claude/plugins/data/aar-aar/bin/aar doctor`, where `aar-aar` is the data directory name, i.e. `<plugin>-<marketplace>`; before it, `python3 "$(ls -d ~/.claude/plugins/cache/aar/aar/* | tail -1)/runtime/aar.py" doctor`). Expect `OK` for Python, plugin enabled, plugin cache, writable data directory and valid config. `WARN` lines (statusline not wired, runtime off) are informational.
 3. In a new session, the first prompt should add a `Task id: AAR-T-...` line to the context and the `aar:*` agents should be available.
 4. Optional: `bash tests/install_isolated.sh` from a clone runs a full install/disable/enable/uninstall cycle in a temporary config directory without calling any model. `bash tests/install_artifact_isolated.sh` does the same for install, upgrade and rollback from versioned artifacts.
 
 ## Upgrade
+
+For marketplace installs that follow HEAD, use `claude plugin marketplace update aar` followed by `claude plugin update aar@aar`. For pinned releases use the artifact procedure below.
 
 Extract and switch to the new version; the old release directory stays next to it, so rollback is a switch, not a rebuild:
 
@@ -81,7 +83,7 @@ The data directory is kept (`--keep-data` semantics) and counters written by a n
 Secondary option, from a clone pinned to a tag (only when you have no artifact):
 
 ```
-git clone https://github.com/nicolaschiabrandozanotti/adaptive-agent-runtime && cd adaptive-agent-runtime
+git clone https://github.com/nicolaschiabrandozanotti/AAR && cd AAR
 git checkout <tag>
 claude plugin uninstall aar@aar --keep-data
 claude plugin marketplace remove aar

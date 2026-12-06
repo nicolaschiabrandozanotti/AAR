@@ -14,6 +14,8 @@ Question: would a tool result cost fewer tokens in another format, without losin
 
 ## Results (n = 100)
 
+Historical measurements: the encoder changed after 1.2.0-rc.1; these sizes were not regenerated for the final release.
+
 Serialization bench: n=100 rows/items per dataset; sizes in UTF-8 bytes [MEASURED]; tokens [ESTIMATE bytes/4]
 | dataset | format | bytes | tokens | explanation tokens | round-trip | break-even n vs minified JSON |
 |---|---|---:|---:|---:|---|---|
@@ -55,8 +57,8 @@ break-even n = smallest row/item count from which the format, one-time explanati
 
 ## Decision
 
-- **Minified JSON stays the format** for anything AAR produces or rewrites (it is what the Bash output filter already emits): ACTIVE. It is lossless on every dataset and has no explanation cost.
-- **TOON: EXPERIMENTAL, not enabled anywhere.** It is the only alternative that is lossless and clearly smaller, and only for flat uniform lists of at least ~6 rows. What is missing before it could be recommended: (1) whether a model reads TOON as reliably as JSON (not measured here: this is a size benchmark, not an accuracy benchmark), (2) real Claude token counts, (3) a conformance-tested encoder (done for the subset, see Conformance; the other two remain open). Until then a producer under your control (a script, an MCP server of your own) may emit it for large tabular results; AAR does not convert tool results to it.
+- **Minified JSON: ACTIVE in `aar fmt`.** Used when smaller and lossless, with raw fallback. The legacy Bash hook filter remains experimental and off by default.
+- **TOON: available in `aar fmt` and opt-in `aar run` for eligible uniform tables.** The declared subset is conformance-tested (see below); the selector checks round-trip and size before using it. Model accuracy and Claude token savings have not been established.
 - **CSV and TSV: REJECTED for results where types or nulls matter** (they lose them). Acceptable only for purely textual columns the reader will not compute on.
 - **Pretty JSON: avoid for machine output** (DOCUMENTARY).
 

@@ -31,10 +31,10 @@ Claude Code 2.1.337, subscription auth. 5 invocations, total USD 0.2813 (API lis
 
 | Case | Session | USD | Verdict |
 |---|---|---|---|
-| S5 (a, b, c) | 472c1045… | 0.1553 | **FAIL** (S5a observed, S5b defect, S5c PASS) |
-| S6 baseline / applied | c090677e… / 3c6fbe9a… | 0.0064 / 0.0016 | **PASS** |
+| S5 (a, b, c) | S5-session | 0.1553 | **FAIL** (S5a observed, S5b defect, S5c PASS) |
+| S6 baseline / applied | S6-baseline / S6-applied | 0.0064 / 0.0016 | **PASS** |
 | S7 | 76d6dfe7… | 0.0537 | **INCONCLUSIVE** |
-| S5′ (b, d) | 18aebfba… | 0.0643 | **PASS** |
+| S5′ (b, d) | S5-confirmation | 0.0643 | **PASS** |
 
 **S5 — FAIL.**
 - S5a: the hook's `updatedToolOutput` replacement WAS observed live for the first time: the `[AAR output filter: kept 100 of 1668 lines …]` text reached the model. But the hook received stdout already cut to 29,999 bytes (Bash read-back limit, 30,000 chars), so the JSON could not be parsed: lossy fallback, no TOON. Claude Code 2.1.337 also saved the original 38,935-byte output to a tool-results file and sent the model a ~2 KB `<persisted-output>` preview (2,253 chars received).

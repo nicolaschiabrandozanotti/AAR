@@ -70,8 +70,8 @@ Evidence labels: [MEASURED] observed; [ESTIMATE] reasoning only. S5/S5′/S6/S7:
 
 Limitations and residuals:
 - Plugin `bin/` triggers the claude.ai publication warning (`claude plugin validate --strict`); Claude Code loads it.
-- Claude Code's kill behavior for timed-out Bash calls is not verified live.
-- TOON was not checked against the official conformance suite.
+- Claude Code's kill behavior for timed-out Bash calls is not verified live. Local process-group signal tests passed with the documented POSIX SIGINT/background-process exception; signaling only the wrapper PID can leave descendants alive.
+- TOON is a declared subset: 240 official fixtures passed, 324 outside scope. See `docs/serialization.md`; full-format conformance is not claimed.
 - Adoption of `aar q` is unproven (S7 inconclusive).
 - Profile / launch model, effort and TTL settings were not smoke-tested.
 - `--backend rg` is EXPERIMENTAL; it does not search dotfiles or dot dirs (no `--hidden`, deliberate) while git grep / py do (checked on one fixture against real ripgrep 14.1.1 and in an optional test run with `AAR_RG_BIN`; the default suite uses a fake rg; one rg version).
