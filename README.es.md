@@ -6,13 +6,13 @@
 
 **Orquestación eficiente para agentes de código — actualmente para Claude Code.**
 
-<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.2.0"><img alt="release: v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-3579b8?style=for-the-badge"></a>
+<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.0"><img alt="release: v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-3579b8?style=for-the-badge"></a>
 <a href="LICENSE"><img alt="license: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-397a65?style=for-the-badge"></a>
 <a href="docs/compatibility.md"><img alt="Python: stdlib" src="https://img.shields.io/badge/Python-stdlib-397a65?style=for-the-badge"></a>
 <a href="docs/compatibility.md"><img alt="platform: Linux tested" src="https://img.shields.io/badge/platform-Linux%20tested-466080?style=for-the-badge"></a>
 <a href="README.md"><img alt="language: English" src="https://img.shields.io/badge/language-English-a45c32?style=for-the-badge"></a>
 
-[Inicio rápido](#inicio-rápido) · [Capacidades](#capacidades) · [Ecosistema opcional](#ecosistema-opcional) · [Evidencia](#evidencia) · [Seguridad y limitaciones](#seguridad-y-limitaciones)
+[Inicio rápido](#inicio-rápido) · [Control Center](#nuevo-en-v130-control-center) · [Capacidades](#capacidades) · [Ecosistema opcional](#ecosistema-opcional) · [Evidencia](#evidencia) · [Seguridad y limitaciones](#seguridad-y-limitaciones)
 
 </div>
 
@@ -36,11 +36,36 @@ python3 ~/.claude/plugins/data/aar-aar/bin/aar doctor
 ```
 
 <p>
-<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.2.0"><img alt="descargar: v1.2.0" src="https://img.shields.io/badge/descargar-v1.2.0-3579b8?style=for-the-badge"></a>
+<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.0"><img alt="descargar: v1.3.0" src="https://img.shields.io/badge/descargar-v1.3.0-3579b8?style=for-the-badge"></a>
 <a href="docs/install.md"><img alt="guía: instalación / rollback" src="https://img.shields.io/badge/gu%C3%ADa-instalaci%C3%B3n%20%2F%20rollback-466080?style=for-the-badge"></a>
 </p>
 
 No requiere API key adicional, paquetes Python ni servicios externos. AAR usa tu acceso existente a Claude Code. Para usar el CLI fuera de Claude Code después de la primera sesión, usá el shim Python anterior o agregalo al PATH/alias de tu shell; en este README, `aar` representa ese comando.
+
+## Nuevo en v1.3.0: Control Center
+
+Después de reiniciar Claude Code, escribí `/aar:menu`. Los 13 comandos nuevos son de invocación manual y sus descripciones no se cargan al iniciar. Los menús usan AskUserQuestion en el modo interactivo y ofrecen un menú de texto sin mutaciones cuando esa herramienta no está disponible.
+
+<p align="center"><img src="docs/assets/control-center-es.svg" alt="Ilustración del menú de AAR y selección múltiple del optimizador" width="100%"></p>
+
+*Recreación ilustrativa basada en la prueba interactiva de RC.3; no es una captura ni una medición de ahorro real.*
+
+| Comando | Función |
+|---|---|
+| `/aar:menu` | Menú principal; indica el comando que sigue. |
+| `/aar:optimize` | Escaneo, selección múltiple, estimación, preview y confirmación. |
+| `/aar:skills` · `/aar:plugins` | Optimizador filtrado por componente. |
+| `/aar:config` · `/aar:statusline` | Ajustes seleccionados y barra de estado. |
+| `/aar:metrics` · `/aar:doctor` | Métricas locales y diagnósticos. |
+| `/aar:context` · `/aar:handoff` | Salud, posponer avisos y preparar continuidad. |
+| `/aar:learn` | Inspeccionar y gestionar aprendizaje opt-in. |
+| `/aar:restore` · `/aar:help` | Restaurar una optimización y consultar ayuda. |
+
+El optimizador distingue RECOMMENDED, CANDIDATE, PROTECTED, IN_USE y UNKNOWN. Con menos de cinco sesiones, los componentes sin uso observado son candidatos manuales, no recomendaciones automáticas. La estimación corresponde a tokens de descripciones (caracteres/4), no al contexto completo, costo ni cuota. El preview no cambia los ajustes del proyecto; guarda un plan local ligado a un token. Aplicar requiere confirmación explícita y está sujeto a permisos nativos. La restauración recupera el archivo de ajustes locales completo; revisá posibles cambios posteriores. En worktrees se usa el checkout principal. Las skills individuales de plugins y la gestión de MCP no están soportadas.
+
+El Lifecycle Manager está activo por defecto, de forma advisory: considera contexto, compactaciones, canaries, agentes activos y checkpoints; deduplica avisos y permite posponerlos. Nunca ejecuta `/clear` ni `/compact`. La statusline separa cobertura de canaries, incumplimientos de formato y fallos de salud del contexto.
+
+**Validación:** menú nativo, navegación, interfaz de selección múltiple, clasificación y estimaciones individuales observados en RC.3 por el mantenedor con Claude Code 2.1.337. Aplicación y restauración mediante AskUserQuestion no se completaron en esa prueba; cuentan con pruebas deterministas. La detección de tarea terminada no está implementada. Consultá [la guía interactiva](docs/interactive-ux.md) y el [CHANGELOG](CHANGELOG.md).
 
 ## Capacidades
 
@@ -187,11 +212,12 @@ Son resultados históricos aislados, no ahorros end-to-end. El codificador cambi
 |---|---|
 | `profile` | balanced |
 | `loop_guard.mode` / `search_coach.mode` | advisory |
+| Lifecycle Manager | activo, advisory |
 | `run.enabled` | false |
 | `output_filter.enabled` | false |
 | `learn.enabled` | false |
 
-AAR no envía telemetría externa. El estado local y las salidas guardadas opcionalmente pueden contener datos sensibles; la purga es oportunista, no garantiza eliminación programada. Los canaries son señales heurísticas, no pruebas de salud del contexto. La release tiene un fallo intermitente no identificado (1 de 15 corridas) y siete tests omitidos reportados. La terminación de procesos del wrapper tiene límites conocidos; consultá Seguridad. Solo Claude Code está soportado como host.
+AAR no envía telemetría externa. El estado local y las salidas guardadas opcionalmente pueden contener datos sensibles; la purga es oportunista, no garantiza eliminación programada. Los canaries son señales heurísticas, no pruebas de salud del contexto. v1.2.0 tuvo un fallo intermitente sin causa identificada (1 de 15 corridas); durante el desarrollo de v1.3.0 se reportó otro fallo no reproducido en corridas limpias. La suite final de v1.3.0 se reportó OK (627 tests, 7 skips). La terminación de procesos del wrapper tiene límites conocidos; consultá Seguridad. Solo Claude Code está soportado como host.
 
 [Leé la política de seguridad](SECURITY.md) · [Compatibilidad](docs/compatibility.md)
 
@@ -218,6 +244,7 @@ Consultá la [guía de instalación](docs/install.md) para backups, cambio de ve
 | Guía | Guía |
 |---|---|
 | [Instalación y rollback](docs/install.md) | [Arquitectura](docs/architecture.md) |
+| [Control Center](docs/interactive-ux.md) | [Comandos y límites](docs/interactive-ux.md#limitations) |
 | [Configuración](docs/configuration.md) | [Optimización activa](docs/active-optimization.md) |
 | [Resolución de problemas](docs/troubleshooting.md) | [Compatibilidad](docs/compatibility.md) |
 | [Seguridad](SECURITY.md) | [Changelog](CHANGELOG.md) |

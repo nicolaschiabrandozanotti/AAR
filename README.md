@@ -6,13 +6,13 @@
 
 **Resource-aware orchestration for AI coding agents — currently built for Claude Code.**
 
-<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.2.0"><img alt="release: v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-3579b8?style=for-the-badge"></a>
+<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.0"><img alt="release: v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-3579b8?style=for-the-badge"></a>
 <a href="LICENSE"><img alt="license: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-397a65?style=for-the-badge"></a>
 <a href="docs/compatibility.md"><img alt="Python: stdlib" src="https://img.shields.io/badge/Python-stdlib-397a65?style=for-the-badge"></a>
 <a href="docs/compatibility.md"><img alt="platform: Linux tested" src="https://img.shields.io/badge/platform-Linux%20tested-466080?style=for-the-badge"></a>
 <a href="README.es.md"><img alt="language: Español" src="https://img.shields.io/badge/language-Espa%C3%B1ol-a45c32?style=for-the-badge"></a>
 
-[Quick start](#quick-start) · [Capabilities](#capabilities) · [Optional ecosystem](#optional-ecosystem) · [Evidence](#evidence) · [Safety and limitations](#safety-and-limitations)
+[Quick start](#quick-start) · [Control Center](#new-in-v130-control-center) · [Capabilities](#capabilities) · [Optional ecosystem](#optional-ecosystem) · [Evidence](#evidence) · [Safety and limitations](#safety-and-limitations)
 
 </div>
 
@@ -36,11 +36,36 @@ python3 ~/.claude/plugins/data/aar-aar/bin/aar doctor
 ```
 
 <p>
-<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.2.0"><img alt="download: v1.2.0" src="https://img.shields.io/badge/download-v1.2.0-3579b8?style=for-the-badge"></a>
+<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.0"><img alt="download: v1.3.0" src="https://img.shields.io/badge/download-v1.3.0-3579b8?style=for-the-badge"></a>
 <a href="docs/install.md"><img alt="guide: install / rollback" src="https://img.shields.io/badge/guide-install%20%2F%20rollback-466080?style=for-the-badge"></a>
 </p>
 
 No extra API key, Python package or external service required. AAR uses your existing Claude Code access. To run the CLI outside Claude Code after its first session, use the Python shim above or add it to your shell PATH/alias; throughout this README, `aar` denotes that command.
+
+## New in v1.3.0: Control Center
+
+After restarting Claude Code, enter `/aar:menu`. All 13 new commands are manually invoked and their descriptions are not loaded at startup. Menus use AskUserQuestion in interactive mode and offer a non-mutating text fallback when that tool is unavailable.
+
+<p align="center"><img src="docs/assets/control-center-en.svg" alt="Illustrated AAR menu and optimizer multi-select" width="100%"></p>
+
+*Illustrative reconstruction based on the RC.3 interactive smoke; not a screenshot or a measurement of actual savings.*
+
+| Command | Purpose |
+|---|---|
+| `/aar:menu` | Control Center; points to the next slash command. |
+| `/aar:optimize` | Scan, multi-select, estimate, preview and confirm. |
+| `/aar:skills` · `/aar:plugins` | Component-filtered optimizer. |
+| `/aar:config` · `/aar:statusline` | Curated settings and statusline. |
+| `/aar:metrics` · `/aar:doctor` | Local metrics and diagnostics. |
+| `/aar:context` · `/aar:handoff` | Health, snooze notices and prepare continuity. |
+| `/aar:learn` | Inspect and manage opt-in learning. |
+| `/aar:restore` · `/aar:help` | Restore an optimization and get help. |
+
+The optimizer distinguishes RECOMMENDED, CANDIDATE, PROTECTED, IN_USE and UNKNOWN. With fewer than five observed sessions, unused components are manual candidates, not automatic recommendations. Estimates cover description tokens (characters/4), not total context, cost or quota. Preview does not change project settings; it stores a token-bound local plan. Applying requires explicit confirmation and is subject to native permissions. Restore reverts the entire local settings file; review any later edits. Worktrees target the main checkout. Individual plugin skills and MCP management are not supported.
+
+The Lifecycle Manager is always on and advisory: it considers context, compactions, canaries, active agents and checkpoints, deduplicates notices and supports snoozing. It never runs `/clear` or `/compact`. The statusline distinguishes canary coverage, format deviations and context health failures.
+
+**Validation:** native menu, navigation, multi-select interface, classification and per-component estimates observed in RC.3 by the maintainer on Claude Code 2.1.337. Apply and restore through AskUserQuestion were not completed in that smoke; deterministic tests cover them. Task completion detection is not implemented. See the [interactive UX guide](docs/interactive-ux.md) and [CHANGELOG](CHANGELOG.md).
 
 ## Capabilities
 
@@ -187,11 +212,12 @@ These are historical, isolated results, not end-to-end savings. The encoder chan
 |---|---|
 | `profile` | balanced |
 | `loop_guard.mode` / `search_coach.mode` | advisory |
+| Lifecycle Manager | always on, advisory |
 | `run.enabled` | false |
 | `output_filter.enabled` | false |
 | `learn.enabled` | false |
 
-AAR sends no external telemetry. Local state and optional saved outputs can contain sensitive data; purging is opportunistic, not a scheduled deletion guarantee. Canaries are heuristic signals, not proof of context health. The release has one unidentified intermittent test failure (1 of 15 runs) and seven reported skips. The wrapper's process termination has known limitations; see Security. Only Claude Code is supported as a host.
+AAR sends no external telemetry. Local state and optional saved outputs can contain sensitive data; purging is opportunistic, not a scheduled deletion guarantee. Canaries are heuristic signals, not proof of context health. v1.2.0 had an unidentified intermittent failure (1 of 15 runs); another failure reported during v1.3.0 development did not recur in clean runs. The final v1.3.0 suite was reported OK (627 tests, 7 skipped). The wrapper's process termination has known limitations; see Security. Only Claude Code is supported as a host.
 
 [Read the security policy](SECURITY.md) · [Compatibility](docs/compatibility.md)
 
@@ -218,6 +244,7 @@ See the [installation guide](docs/install.md) for backups, version switches, rol
 | Guide | Guide |
 |---|---|
 | [Installation and rollback](docs/install.md) | [Architecture](docs/architecture.md) |
+| [Control Center](docs/interactive-ux.md) | [Commands and limitations](docs/interactive-ux.md#limitations) |
 | [Configuration](docs/configuration.md) | [Active optimization](docs/active-optimization.md) |
 | [Troubleshooting](docs/troubleshooting.md) | [Compatibility](docs/compatibility.md) |
 | [Security](SECURITY.md) | [Changelog](CHANGELOG.md) |
