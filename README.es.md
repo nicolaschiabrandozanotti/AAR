@@ -6,7 +6,7 @@
 
 **Orquestación eficiente para agentes de código — actualmente para Claude Code.**
 
-<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.0"><img alt="release: v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-3579b8?style=for-the-badge"></a>
+<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.1"><img alt="release: v1.3.1" src="https://img.shields.io/badge/release-v1.3.1-3579b8?style=for-the-badge"></a>
 <a href="LICENSE"><img alt="license: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-397a65?style=for-the-badge"></a>
 <a href="docs/compatibility.md"><img alt="Python: stdlib" src="https://img.shields.io/badge/Python-stdlib-397a65?style=for-the-badge"></a>
 <a href="docs/compatibility.md"><img alt="platform: Linux tested" src="https://img.shields.io/badge/platform-Linux%20tested-466080?style=for-the-badge"></a>
@@ -36,7 +36,7 @@ python3 ~/.claude/plugins/data/aar-aar/bin/aar doctor
 ```
 
 <p>
-<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.0"><img alt="descargar: v1.3.0" src="https://img.shields.io/badge/descargar-v1.3.0-3579b8?style=for-the-badge"></a>
+<a href="https://github.com/nicolaschiabrandozanotti/AAR/releases/tag/v1.3.1"><img alt="descargar: v1.3.1" src="https://img.shields.io/badge/descargar-v1.3.1-3579b8?style=for-the-badge"></a>
 <a href="docs/install.md"><img alt="guía: instalación / rollback" src="https://img.shields.io/badge/gu%C3%ADa-instalaci%C3%B3n%20%2F%20rollback-466080?style=for-the-badge"></a>
 </p>
 
@@ -66,6 +66,16 @@ El optimizador distingue RECOMMENDED, CANDIDATE, PROTECTED, IN_USE y UNKNOWN. Co
 El Lifecycle Manager está activo por defecto, de forma advisory: considera contexto, compactaciones, canaries, agentes activos y checkpoints; deduplica avisos y permite posponerlos. Nunca ejecuta `/clear` ni `/compact`. La statusline separa cobertura de canaries, incumplimientos de formato y fallos de salud del contexto.
 
 **Validación:** menú nativo, navegación, interfaz de selección múltiple, clasificación y estimaciones individuales observados en RC.3 por el mantenedor con Claude Code 2.1.337. Aplicación y restauración mediante AskUserQuestion no se completaron en esa prueba; cuentan con pruebas deterministas. La detección de tarea terminada no está implementada. Consultá [la guía interactiva](docs/interactive-ux.md) y el [CHANGELOG](CHANGELOG.md).
+
+### Parche v1.3.1: fiabilidad operacional
+
+Basado en sesiones reales de desarrollo. Corrige la deduplicación y clasificación de mensajes a agentes (reanudados, encolados, errores y desconocidos), distingue continuaciones de posibles correcciones, mejora la resolución de sesiones y worktrees y muestra UNKNOWN/NO DATA cuando faltan métricas. Las operaciones que escriben requieren un identificador de sesión explícito o el identificador de entorno validado.
+
+La política advisory recomienda respetar el effort predeterminado del rol y perfil, elevándolo cuando el riesgo o la complejidad técnica lo justifican. Conserva los controles de calidad y seguridad. No hay ahorros de tokens, costo ni cuota medidos para este parche.
+
+**Cambio de CLI:** `aar metrics` sin flags ya no selecciona el transcript global más reciente. Si hay varias sesiones candidatas y no se puede identificar la actual, indicá `--session ID`. Los rangos explícitos `--today`, `--week` y `--all` se mantienen. Los mensajes encolados no confirman entrega; la métrica de correcciones con evidencia sigue siendo heurística.
+
+[Detalles y compatibilidad](CHANGELOG.md#131---2026-12-07).
 
 ## Capacidades
 
@@ -217,7 +227,7 @@ Son resultados históricos aislados, no ahorros end-to-end. El codificador cambi
 | `output_filter.enabled` | false |
 | `learn.enabled` | false |
 
-AAR no envía telemetría externa. El estado local y las salidas guardadas opcionalmente pueden contener datos sensibles; la purga es oportunista, no garantiza eliminación programada. Los canaries son señales heurísticas, no pruebas de salud del contexto. v1.2.0 tuvo un fallo intermitente sin causa identificada (1 de 15 corridas); durante el desarrollo de v1.3.0 se reportó otro fallo no reproducido en corridas limpias. La suite final de v1.3.0 se reportó OK (627 tests, 7 skips). La terminación de procesos del wrapper tiene límites conocidos; consultá Seguridad. Solo Claude Code está soportado como host.
+AAR no envía telemetría externa. El estado local y las salidas guardadas opcionalmente pueden contener datos sensibles; la purga es oportunista, no garantiza eliminación programada. Los canaries son señales heurísticas, no pruebas de salud del contexto. v1.2.0 tuvo un fallo intermitente sin causa identificada (1 de 15 corridas); durante el desarrollo de v1.3.0 se reportó otro fallo no reproducido en corridas limpias. En v1.3.1 se reportaron 625 tests aprobados, 7 omitidos y ninguno fallido, además de un archivo con 8 tests cuyo conteo no se imprime y que terminó con código 0. La terminación de procesos del wrapper tiene límites conocidos; consultá Seguridad. Solo Claude Code está soportado como host.
 
 [Leé la política de seguridad](SECURITY.md) · [Compatibilidad](docs/compatibility.md)
 
