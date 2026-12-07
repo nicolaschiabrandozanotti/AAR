@@ -35,3 +35,7 @@
 ## Data location
 
 `AAR_HOME` is resolved as `$AAR_HOME`, then `$CLAUDE_PLUGIN_DATA`, then an existing `<config dir>/plugins/data/aar-*` directory, then `<config dir>/aar-data`. `<config dir>` is `$CLAUDE_CONFIG_DIR` or `~/.claude`.
+
+## git
+
+Session resolution maps worktrees to the main checkout with `git rev-parse --path-format=absolute --git-common-dir` (git >= 2.31); older git falls back to the same call without the flag (relative result joined with the cwd), and any failure keeps the cwd.

@@ -248,7 +248,7 @@ class Profiles(Base):
             self.assertTrue(line.startswith("Models ("), line)
             self.assertIn("pass `model` and `effort` explicitly in the Agent call", line)
             self.assertIn(f"profile {prof}", line)
-            self.assertTrue(line.endswith("Escalate on evidence, max 2 distinct retries."), line)
+            self.assertIn("Escalate on evidence, max 2 distinct retries; raise implementer effort above its default", line)  # default-relative tail survives every profile
             for m in must:
                 self.assertIn(m, line)
 

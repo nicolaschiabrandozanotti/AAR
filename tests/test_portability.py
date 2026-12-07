@@ -1,5 +1,6 @@
 """Portability, config validation, corrupt state and fail-open behaviour (no model, stdlib only)."""
 import json, os, shutil, subprocess, sys, tempfile, time, unittest
+os.environ.pop("CLAUDE_CODE_SESSION_ID", None)  # the suite must not depend on the host session
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -316,7 +317,10 @@ class Cli(Base):
 
     def test_metrics_subcommand(self):
         r = self.cli("metrics", "--last-session")
-        self.assertEqual((r.returncode, r.stderr.strip()), (1, "no sessions"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no session found", r.stderr)
+        self.assertNotEqual(self.cli("metrics", "--mark", "ghost", "success").returncode, 0)  # unknown session: refused
+        os.makedirs(os.path.join(self.h, "state", "s1"), exist_ok=True)
         self.assertEqual(self.cli("metrics", "--mark", "s1", "success", "--note", "ok").returncode, 0)
         self.assertEqual(self.state("outcome.json")["outcome"], "success")
 

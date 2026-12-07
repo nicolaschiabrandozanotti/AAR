@@ -307,6 +307,55 @@ def segments(cmd):
     return res
 
 
+CD_ARG = re.compile(r"""cd\s+(\S+|"[^"]*"|'[^']*')""")
+CD_WORD = re.compile(r"(?<![\w./-])(?:cd|pushd|popd|chdir)(?![\w.-])")
+# only builtins and reserved words (and functions, which need one of these to be defined) can change the shell's cwd; externals cannot
+SHELL_WORDS = frozenset("""alias bg bind break builtin caller cd command compgen complete compopt continue declare dirs disown echo enable eval exec exit
+    export false fc fg getopts hash help history jobs kill let local logout mapfile popd printf pushd pwd read readarray readonly return set shift
+    shopt source suspend test times trap true type typeset ulimit umask unalias unset wait . : [ if then else elif fi case esac for select while
+    until do done in function time coproc { } ! [[ ]]""".split())
+SAFE_WORDS = frozenset(("echo", "printf", "true", "false", ":", "test", "[", "pwd"))
+CD_ENV = re.compile(r"CDPATH|cdable_vars|cdspell|\bshopt\b")
+
+
+def cd_base(cmd, cwd):
+    """Directory the relative write targets of `cmd` resolve against: the session cwd, unless the command STARTS with literal
+    `cd DIR [&& cd DIR]... && ...` (only `&&`: a failed cd then stops everything, so a write that runs happened in DIR). Resolution only: the
+    caller still judges the resolved path. Anything not provable returns cwd, the pre-1.3.1 behaviour: a shell other than bash ($SHELL), variables, substitution, globs, options,
+    `;`/`||`/`|`/`&`/newline after the cd, subshell/braces, any other cd/pushd/popd, a later command word that is not a plain token (`c""d`, `$x`,
+    `x=c`) or is a shell builtin/keyword other than echo/printf/true/false/:/test/[/pwd (`trap`, `mapfile -C`, `eval`...), shell -c, CDPATH (so a relative DIR must start with ./ or ../), and any symlink in the cd path (bash cd is logical,
+    realpath is physical: `cd lnk/..` lands elsewhere).
+    shortcut: a DIR that does not exist is still joined (the cd fails and nothing after it runs)."""
+    ccs = os.environ.get("CLAUDE_CODE_SHELL")  # overrides $SHELL for the Bash tool
+    if not cwd or os.path.basename(os.environ.get("SHELL", "")) != "bash" or (ccs and os.path.basename(ccs) != "bash") or CD_ENV.search(cmd) or os.environ.get("CDPATH"):
+        return cwd  # only bash cd semantics are modelled (zsh precommand modifiers/builtins could hide a cd)
+    segs, cur, n = segments(cmd), cwd, 0
+    while n < len(segs):
+        m = CD_ARG.fullmatch(segs[n][2].strip())
+        if not m:
+            break
+        d = m.group(1)
+        q = d[0] in "\"'"
+        d = d[1:-1] if q else d
+        if (n and segs[n][1] != "&&") or not re.fullmatch(r"[\w./+@%,:=~ -]+", d) or d.startswith("-") or (
+                "~" in d and (q or d.count("~") != 1 or not (d == "~" or d.startswith("~/")))):
+            return cwd
+        if not (d.startswith(("/", "./", "../", "~/")) or d in ("~", ".", "..")):
+            return cwd  # bare relative DIR: bash may consult CDPATH (invisible here)
+        c = os.path.join(cur, os.path.expanduser(d))
+        cur, n = os.path.normpath(c), n + 1
+        if os.path.realpath(c) != cur:
+            return cwd  # symlink in the path (or `..` after one): logical and physical directories differ
+    def opaque(w, s, t):  # a later segment whose command word could hide a cd (or run code the hook cannot see)
+        f = re.match(r"\s*([A-Za-z0-9_./+-]+)(?:\s|$)", t)
+        return bool(t.strip()) and (s != "&&" or not f or f.group(1) in SHELL_WORDS - SAFE_WORDS
+                                    or os.path.basename(f.group(1)) in PREFIX_WORDS + SHELLS + ("timeout", "eval", "source", ".")
+                                    or bool(unwrap(w)[1]))
+    if not n or any(opaque(*x) for x in segs[n:]) or len(CD_WORD.findall(strip_heredocs(cmd))) != n:
+        return cwd
+    return cur
+
+
 def aar_run_inner(w):
     """`aar run [--budget N] [--raw] -- CMD...` -> (CMD words, None, False); `aar run ... -c 'STR' [args]` -> ([], STR, opaque); anything else -> None.
     opaque = trailing args exist and STR uses $0..$9/$@/$*: the command is not visible, callers fail closed.
@@ -1634,11 +1683,12 @@ def handle(ev, d, cfg, sdir, st, cn, cwd, main_agent):
             if tn == "Bash":
                 cmd = ti.get("command") or ""
                 bad, unk = [], []  # bad: (resolved dest, strong, verb) not exempt; unk: verbs whose destination cannot be determined
+                base = cd_base(cmd, cwd)  # where relative targets land; exempt()/temp_dest() still judge against the session cwd
                 for x, strong, verb in bash_targets(cmd):
                     if x is None:  # destination not parseable (patch/git apply, rm without operands...): advisory as before 1.1.1
                         bad.append((None, strong, verb))
                     elif not x.startswith("/dev/"):
-                        rp = resolve(x, cwd)
+                        rp = resolve(x, cwd if re.search(r"[$`]", x) else base)  # an unexpanded variable may hold `..`: judged as before
                         if exempt(rp, cwd, sdir, scratch) or temp_dest(x, rp, cmd, cwd):
                             continue
                         # a plain $VAR the hook cannot expand (and the command does not assign) is missing information, not a violation; code and instruction dirs stay denied

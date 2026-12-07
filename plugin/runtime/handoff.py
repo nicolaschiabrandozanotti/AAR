@@ -79,8 +79,14 @@ def parent_ws(ws, cwd):
 
 
 def newest_session(R, cwd, proj):
-    """Most recently active session of THIS workspace (session state `ws`/`proj` set at SessionStart, or its checkpoint's workspace)."""
-    best = None
+    """Most recently active session of THIS workspace (session state `ws`/`proj` set at SessionStart, or its checkpoint's workspace).
+    Display/compat only: operations that write resolve through A.resolve_session (no newest-wins)."""
+    c = candidates(R, cwd, proj)
+    return max(c, key=lambda x: x[0])[1] if c else None
+
+
+def candidates(R, cwd, proj):
+    out = []
     sd = os.path.join(R, "state")
     for n in (os.listdir(sd) if os.path.isdir(sd) else []):
         p = os.path.join(sd, n)
@@ -89,9 +95,9 @@ def newest_session(R, cwd, proj):
         except OSError:
             continue
         st = A.load_json(os.path.join(p, "state.json"), {})
-        if A.valid_sid(n) and (st.get("proj") == proj or st.get("ws") == cwd or (not st.get("proj") and parent_ws(st.get("ws"), cwd)) or within(ck_workspace(p), cwd, proj)) and (best is None or mt > best[0]):
-            best = (mt, n)
-    return best[1] if best else None
+        if A.valid_sid(n) and (st.get("proj") == proj or st.get("ws") == cwd or (not st.get("proj") and parent_ws(st.get("ws"), cwd)) or within(ck_workspace(p), cwd, proj)):
+            out.append((mt, n))
+    return out
 
 
 def task_id(sdir, text):
@@ -106,7 +112,7 @@ def main(argv=None):
     ap.add_argument("-o", "--output")
     ap.add_argument("--json", action="store_true", help="print structured JSON instead of the resume line")
     ap.add_argument("--goal"), ap.add_argument("--next"), ap.add_argument("--notes"), ap.add_argument("--pending"), ap.add_argument("--issues")
-    ap.add_argument("--session", help="session id (default: the most recently active one)")
+    ap.add_argument("--session", help="session id (default: CLAUDE_CODE_SESSION_ID; with several candidates it refuses to guess)")
     ap.add_argument("--stdin-json", action="store_true", help="read goal/next/notes/pending/issues from one JSON object on stdin (shell-safe)")
     a = ap.parse_args(argv)
     if a.stdin_json:
@@ -127,7 +133,14 @@ def main(argv=None):
     if a.session and not A.valid_sid(a.session):
         print("invalid session id", file=sys.stderr)
         return 2
-    sid = a.session or newest_session(R, cwd, proj)
+    res = A.resolve_session(a.session, lambda x: os.path.isdir(os.path.join(R, "state", x)), lambda: [n for _, n in candidates(R, cwd, proj)], write=True)
+    if a.session and not res["sid"]:  # explicit but unknown: keep v1.3.0 behaviour (checkpoint written without an AAR session dir)
+        res["sid"] = a.session
+    if not res["sid"] and (res["candidates"] or os.environ.get("CLAUDE_CODE_SESSION_ID")):  # never write on a guess or into another session
+        print("%s (candidates: %s)" % (res["reason"], ", ".join(res["candidates"]) or "none"), file=sys.stderr)
+        return 2
+    sid = res["sid"]
+    print("session=%s source=%s" % (sid or "none", res["source"]), file=sys.stderr)
     sdir = os.path.join(R, "state", sid) if sid else None
     if sdir and ck_workspace(sdir) and not within(ck_workspace(sdir), cwd, proj):  # another workspace's checkpoint: neither read nor overwritten
         print(f"session {sid} has a checkpoint of another workspace; not touching it", file=sys.stderr)

@@ -42,6 +42,8 @@ def assistant_msgs(path):
         u = m.get("usage")
         if not isinstance(u, dict):
             continue
+        if m.get("model") == "<synthetic>" or not any(u.get(k) for k in KEYS):  # Claude Code's local error/interruption stubs: not a priced request
+            continue
         out[m.get("id") or "noid-%d" % i] = (d.get("timestamp", ""), m.get("model") or "unknown", u)
     return list(out.values())
 
@@ -266,7 +268,7 @@ def result_text(b):
 
 def events(path):
     """Ordered ('use', i, ts, name, input, id) / ('res', i, tool_use_id, text) / ('report', i, agent_id) / cwd, first ts."""
-    ev, seen, cwd, t0 = [], set(), "", ""
+    ev, seen, seen_res, cwd, t0 = [], set(), set(), "", ""
     for i, d in enumerate(lines(path)):
         cwd = cwd or d.get("cwd") or ""
         t0 = t0 or d.get("timestamp") or ""
@@ -277,8 +279,9 @@ def events(path):
             if b.get("type") == "tool_use" and b.get("id") not in seen and isinstance(b.get("input"), dict):
                 seen.add(b.get("id"))
                 ev.append(("use", i, d.get("timestamp") or "", b.get("name"), b["input"], b.get("id")))
-            elif b.get("type") == "tool_result":
-                ev.append(("res", i, b.get("tool_use_id"), result_text(b)))
+            elif b.get("type") == "tool_result" and not (b.get("tool_use_id") and b["tool_use_id"] in seen_res):  # a line repeated after resume/compaction must not count twice
+                seen_res.add(b.get("tool_use_id"))
+                ev.append(("res", i, b.get("tool_use_id"), result_text(b), bool(b.get("is_error"))))
         a = d.get("attachment") if d.get("type") == "attachment" else None
         pr = a.get("prompt") if isinstance(a, dict) else None
         if isinstance(pr, str):
@@ -331,21 +334,37 @@ def routing(main_path):
     # chronological pass: returns (handoffs), corrections after the first one, blocked edits
     returned, first_ret, corrections, blocked, reuse = set(), None, 0, 0, 0
     cont, sm_err = {}, 0  # continuations per original agent id (SendMessage resumedAgentId), failed SendMessage
+    smc = {"resumed": 0, "queued": 0, "error": 0, "unknown": 0}
+    status = A.load_json(os.path.join(rt_home(), "state", sid, "state.json"), {}).get("agent_status") or {}
+    new_deleg = amb = 0
+    ev_ids = set()
     for e in ev:
         if e[0] == "res":
             u = uses.get(e[2])
             if "hook error: Runtime" in e[3] or "hook error: AAR" in e[3]:
                 blocked += 1
-            if u and u[3] == "SendMessage":  # exact: only an ack with success:true and resumedAgentId is a reuse
+            if u and u[3] == "SendMessage":  # exact: resumed = success+resumedAgentId; queued = accepted, delivery NOT confirmed
                 try:
                     ack = json.loads(e[3])
                 except ValueError:
                     ack = None
-                if isinstance(ack, dict) and ack.get("success") is True and ack.get("resumedAgentId"):
-                    reuse += 1
-                    cont[str(ack["resumedAgentId"])] = cont.get(str(ack["resumedAgentId"]), 0) + 1
+                if e[4] or isinstance(ack, dict) and ack.get("success") is False:
+                    smc["error"] += 1; sm_err += 1  # sendmessage_failed = error only
+                elif not isinstance(ack, dict) or ack.get("success") is not True:
+                    smc["unknown"] += 1
+                elif ack.get("resumedAgentId"):
+                    rid = str(ack["resumedAgentId"])
+                    smc["resumed"] += 1; reuse += 1
+                    cont[rid] = cont.get(rid, 0) + 1
+                    st_ = str(status.get(rid) or "NONE")
+                    own = base(agents.get(rid, (0, {}))[1].get("agentType")) in ("implementer", "worker")
+                    if st_ in ("PARTIAL", "REWORK"):
+                        if own and rid not in ev_ids:
+                            ev_ids.add(rid)  # at most one per agent; final recorded status, not temporal order
+                    elif st_ == "NONE":
+                        amb += 1  # no recorded status: cannot tell rework from a plain continuation
                 else:
-                    sm_err += 1
+                    smc["queued"] += 1
             if u and u[3] in DELEG and u[5] not in async_ids and not u[4].get("run_in_background"):
                 returned.add(base(u[4].get("subagent_type"))); first_ret = first_ret if first_ret is not None else e[1]
         elif e[0] == "report":
@@ -356,6 +375,8 @@ def routing(main_path):
             sm = e[3] == "SendMessage" and str(e[4].get("to")) in agents
             if first_ret is not None and ((e[3] in DELEG and base(e[4].get("subagent_type")) in returned) or sm):
                 corrections += 1
+                if e[3] in DELEG:
+                    new_deleg += 1
     # duplicate discovery: files the main thread read before delegating that a subagent reads again and never edits afterwards
     mops = file_ops(ev, cwd)
     dup = set()
@@ -377,7 +398,9 @@ def routing(main_path):
         hand.append({"agent": aid, "agentType": meta.get("agentType", "unknown"), "mode": mode, "continuations": cont.get(aid, 0),
                      "ack_chars": ack if mode == "async" else None, "report_chars": rep if mode == "async" else ack, "tokens_est": round(tot / 4)})
     ctx = [sum(u.get(k) or 0 for k in KEYS[:1] + KEYS[2:]) for _, _, u in assistant_msgs(main_path)]
-    r = {"session": sid, "delegation_count": len(deleg), "new_worker_inits": len(agents), "worker_reuse": reuse, "sendmessage_failed": sm_err, "continuations": cont,
+    r = {"session": sid, "delegation_count": len(deleg), "new_worker_inits": len(agents), "worker_reuse": reuse, "sendmessage_failed": sm_err, "continuations": cont, "sendmessage": smc,
+         "continuation_count": smc["resumed"], "new_delegations": new_deleg, "messages_to_active_agents": smc["queued"],
+         "corrections_evidenced": len(ev_ids), "continuations_ambiguous": amb,
          "time_to_first_delegation_s": secs(first[2], t0) if first else None,
          "ops_before_first_delegation": sum(1 for e in ev if e[0] == "use" and e[1] < first[1]) if first else None,
          "blocked_edit_attempts": blocked,
@@ -393,8 +416,8 @@ def routing(main_path):
         except (OSError, ValueError):
             pass
     r["labels"] = {"exact": "delegation_count/new_worker_inits/worker_reuse(SendMessage success+resumedAgentId)/time_to_first_delegation_s/ops_before_first_delegation/"
-                            "blocked_edit_attempts/main_context/handoffs chars/events.enforcement_blocks",
-                   "heuristic": "post_handoff_corrections/duplicate_discovery_indicator/events.policy_violations/events.post_handoff_edits",
+                            "blocked_edit_attempts/main_context/handoffs chars/events.enforcement_blocks/sendmessage{resumed,queued,error,unknown}(queued = accepted, not confirmed delivered)",
+                   "heuristic": "corrections_evidenced (based on the agent's final recorded PARTIAL/REWORK status, not temporal order; implementer/worker agents, once per agent)/post_handoff_corrections (DEPRECATED: new delegations + SendMessage to known agents; a continuation is not an error; use corrections_evidenced)/duplicate_discovery_indicator/events.policy_violations/events.post_handoff_edits",
                    "estimate": "tokens_est = chars/4"}
     return r
 
@@ -406,7 +429,10 @@ def fmt_routing(rs):
         o.append("session %s outcome=%s" % (r["session"][:8], (r.get("outcome") or {}).get("outcome", "unmarked")))
         o.append("  delegations=%d new_workers=%d reuse=%d [exact] | t_first_deleg=%ss ops_before=%s [exact] | blocked_edits=%d [exact]" % (
             r["delegation_count"], r["new_worker_inits"], r["worker_reuse"], r["time_to_first_delegation_s"], r["ops_before_first_delegation"], r["blocked_edit_attempts"]))
-        o.append("  post_handoff_corrections=%d [heuristic] | duplicate_discovery=%d files [heuristic: read earlier by the main thread and re-read by the subagent, which does not edit them]%s" % (
+        smc = r["sendmessage"]
+        o.append("  sendmessage resumed=%d queued=%d error=%d unknown=%d [exact; queued = accepted, delivery not confirmed] | new_delegations=%d [heuristic] continuations_ambiguous=%d [no recorded status] corrections_evidenced=%d [heuristic: final recorded PARTIAL/REWORK of an implementer/worker]" % (
+            smc["resumed"], smc["queued"], smc["error"], smc["unknown"], r["new_delegations"], r["continuations_ambiguous"], r["corrections_evidenced"]))
+        o.append("  post_handoff_corrections=%d [heuristic, DEPRECATED: counts continuations too] | duplicate_discovery=%d files [heuristic: read earlier by the main thread and re-read by the subagent, which does not edit them]%s" % (
             r["post_handoff_corrections"], d["files"], "".join("\n    " + p for p in d["paths"])))
         o.append("  main context initial=%s max=%s final=%s [exact]" % ((c["initial"], c["max"], c["final"]) if c else ("N/A",) * 3))
         for h in r["handoffs"]:
@@ -422,23 +448,32 @@ def mark(sid, outcome, note):
     if not A.valid_sid(sid):
         raise SystemExit("invalid sid")
     sd = os.path.join(rt_home(), "state", sid)
+    if not os.path.isdir(sd) and not glob.glob(os.path.join(projects_dir(), "*", sid + ".jsonl")):
+        raise SystemExit("unknown session (no AAR state and no transcript): " + sid)
     os.makedirs(sd, mode=0o700, exist_ok=True)
     A.atomic_write(os.path.join(sd, "outcome.json"), json.dumps({"outcome": outcome, "note": (note or "")[:200], "ts": time.time()}))
 
 
-def select(args):
-    files = [p for p in glob.glob(os.path.join(projects_dir(), "*", "*.jsonl"))]
-    if args.session:
-        return [p for p in files if os.path.basename(p) == args.session + ".jsonl"]
+def resolve(args, cwd=None):
+    """-> (files, info). Explicit global scopes (--all/--today/--week) as before; otherwise ONE session via aarlib.resolve_session (never the global newest)."""
+    files = glob.glob(os.path.join(projects_dir(), "*", "*.jsonl"))
     files.sort(key=os.path.getmtime, reverse=True)
-    if args.all:
-        return files
-    if args.today or args.week:
+    if getattr(args, "all", 0):
+        return files, {"scope": "all", "sessions": len(files)}
+    if getattr(args, "today", 0) or getattr(args, "week", 0):
         lim = datetime.now() - (timedelta(days=7) if args.week else timedelta(0))
         if args.today:
             lim = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-        return [p for p in files if datetime.fromtimestamp(os.path.getmtime(p)) >= lim]
-    return files[:1]
+        fs = [p for p in files if datetime.fromtimestamp(os.path.getmtime(p)) >= lim]
+        return fs, {"scope": "week" if args.week else "today", "sessions": len(fs)}
+    by = lambda sid: [p for p in files if os.path.basename(p) == sid + ".jsonl"]
+    cands = lambda: [os.path.basename(p)[:-6] for d in A.project_dirs(projects_dir(), cwd or os.getcwd()) for p in glob.glob(os.path.join(d, "*.jsonl"))]
+    r = A.resolve_session(getattr(args, "session", None), lambda sid: bool(by(sid)), cands)
+    return (by(r["sid"])[:1] if r["sid"] else []), dict(r, scope="session")
+
+
+def select(args):
+    return resolve(args)[0]
 
 
 def prices():
@@ -616,7 +651,7 @@ def fmt_efficiency(r):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="aar metrics")
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--last-session", action="store_true")
+    g.add_argument("--last-session", action="store_true", help="the current session (same as no flag: CLAUDE_CODE_SESSION_ID or the only project session)")
     g.add_argument("--session")
     g.add_argument("--today", action="store_true")
     g.add_argument("--week", action="store_true")
@@ -639,12 +674,14 @@ def main(argv=None):
         r = efficiency()
         print(json.dumps(r, indent=1) if a.json else fmt_efficiency(r))
         return 0
-    files = select(a)
+    files, info = resolve(a)
+    print("scope=%s session=%s source=%s" % (info["scope"], os.path.basename(files[0])[:-6] if info["scope"] == "session" and files else info.get("sessions", "-"), info.get("source", "-")), file=sys.stderr)
     if not files:
+        reason = info.get("reason") or "no sessions"
         if a.json:
-            print(json.dumps({"available": False, "reason": "no sessions"}))
+            print(json.dumps({"available": False, "reason": reason, "candidates": info.get("candidates", [])}))
             return 0
-        print("no sessions", file=sys.stderr)
+        print(reason + (" (candidates: %s)" % ", ".join(info["candidates"]) if info.get("candidates") else ""), file=sys.stderr)
         return 1
     if a.routing and not a.json:
         print(fmt_routing([routing(p) for p in files]))

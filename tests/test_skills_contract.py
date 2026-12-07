@@ -46,7 +46,9 @@ class SkillsContract(unittest.TestCase):
             old = subprocess.run(["git", "show", "v1.2.0:plugin/runtime/policy.md"], cwd=ROOT, capture_output=True, check=True).stdout
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("v1.2.0 not available")
-        self.assertEqual((PLUGIN / "runtime" / "policy.md").read_bytes(), old)
+        cur = (PLUGIN / "runtime" / "policy.md").read_bytes()
+        drop = lambda b: [l for l in b.splitlines() if not l.startswith(b"Models (")]  # the Models line carries the 1.3.1 effort wording
+        self.assertEqual(drop(cur), drop(old))
 
     def test_handoff_only_via_stdin_json_heredoc(self):
         for n in NAMES:

@@ -101,9 +101,9 @@ class Modes(H):
 
     def test_budget_default_startup_block(self):
         o = self.run_("SessionStart", source="startup")["additionalContext"]
-        self.assertLessEqual(len(o.encode()), 2249, len(o.encode()))
+        self.assertLessEqual(len(o.encode()), 2400, len(o.encode()))  # +effort wording in 1.3.1
         with open(POLICY_PATH, "rb") as f:
-            self.assertLessEqual(len(f.read()), 2249)
+            self.assertLessEqual(len(f.read()), 2300)
 
     def test_missing_mode_file_falls_back(self):
         import shutil, tempfile

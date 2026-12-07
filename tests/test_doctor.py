@@ -263,6 +263,8 @@ class Cache(unittest.TestCase):
         j = json.loads(b.getvalue())
         self.assertEqual(set(j), {"session", "threads", "rebuilds", "subagents", "recommendations", "labels"})
         b = io.StringIO()
+        os.environ["CLAUDE_CODE_SESSION_ID"] = "S1"
+        self.addCleanup(os.environ.pop, "CLAUDE_CODE_SESSION_ID", None)
         with contextlib.redirect_stdout(b):
             self.assertEqual(D.main(["cache", "--last-session"]), 0)
         self.assertIn("[DERIVED]", b.getvalue())

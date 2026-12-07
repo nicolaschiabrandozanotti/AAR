@@ -1,4 +1,5 @@
 import json, os, subprocess, sys, tempfile, time, unittest, warnings
+os.environ.pop("CLAUDE_CODE_SESSION_ID", None)  # the suite must not depend on the host session
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUNTIME = os.path.join(HERE, "..", "plugin", "runtime")
@@ -322,7 +323,7 @@ class EfficiencyAndHandoff(Base):
         tid = "AAR-T-abc123"
         json.dump({"sentinel": {"h": hashlib.sha256(tid.encode()).hexdigest(), "prev": []}}, open(os.path.join(sd, "state.json"), "w"))
         open(os.path.join(sd, "checkpoint.md"), "w").write(f"workspace: {self.cwd}\ntask {tid}: step 2 of 5\n")
-        r = self.cli("handoff")
+        r = self.cli("handoff", "--session", "s1")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len(r.stdout.strip().splitlines()), 1)
         self.assertIn(tid, r.stdout)
@@ -330,10 +331,10 @@ class EfficiencyAndHandoff(Base):
         self.assertTrue(text.startswith(f"workspace: {os.path.realpath(self.cwd)}\n"))
         self.assertIn("?? new.txt", text)
         self.assertIn("step 2 of 5", text)
-        self.assertEqual(self.cli("handoff").returncode, 0)  # idempotent: the previous body is not nested
+        self.assertEqual(self.cli("handoff", "--session", "s1").returncode, 0)  # idempotent: the previous body is not nested
         self.assertEqual(open(os.path.join(sd, "checkpoint.md")).read().count("step 2 of 5"), 1)
         out = os.path.join(tempfile.mkdtemp(), "h.md")
-        self.assertEqual(self.cli("handoff", "-o", out).returncode, 0)
+        self.assertEqual(self.cli("handoff", "--session", "s1", "-o", out).returncode, 0)
         self.assertTrue(os.path.exists(out))
         self.assertIn(f"Previous checkpoint for this workspace: {os.path.join(sd, 'checkpoint.md')}",
                       self.hook("SessionStart", "new", cwd=os.path.realpath(self.cwd), source="clear")["additionalContext"])
@@ -343,7 +344,7 @@ class EfficiencyAndHandoff(Base):
         os.makedirs(sd)
         json.dump({"ws": os.path.realpath(self.cwd)}, open(os.path.join(sd, "state.json"), "w"))
         open(os.path.join(sd, "checkpoint.md"), "w").write(f"workspace: {self.cwd}\n" + "decision line\n" * 700 + "TAILMARK\n")
-        self.assertEqual(self.cli("handoff").returncode, 0)
+        self.assertEqual(self.cli("handoff", "--session", "s1").returncode, 0)
         new = open(os.path.join(sd, "checkpoint.md")).read()
         pp = os.path.join(sd, "checkpoint.prev.md")
         self.assertFalse("TAILMARK" in new)
@@ -367,7 +368,7 @@ class EfficiencyAndHandoff(Base):
             open(os.path.join(self.r, "state", sid, "checkpoint.md"), "w").write(f"workspace: {w}\nNOTES of {sid}\n")
         os.utime(os.path.join(self.r, "state", "sb", "state.json"), (time.time() + 50, time.time() + 50))
         before_b = open(os.path.join(self.r, "state", "sb", "checkpoint.md")).read()
-        r = self.cli("handoff", cwd=ws[0])
+        r = self.cli("handoff", "--session", "sa", cwd=ws[0])
         self.assertEqual(r.returncode, 0, r.stderr)
         a = open(os.path.join(self.r, "state", "sa", "checkpoint.md")).read()
         self.assertIn("NOTES of sa", a)

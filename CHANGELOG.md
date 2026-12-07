@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-07
+
+Reliability patch: no new engines, dependencies or features.
+
+- Guard: relative Bash write targets after a literal leading `cd DIR &&` resolve against DIR; anything else (non-bash `$SHELL`, `;`/`||`/`|`, symlinked or CDPATH-dependent DIR, later builtins) fails closed (session cwd, as in 1.3.0).
+- metrics: `sendmessage` = {resumed, queued, error, unknown}; `queued` = accepted, delivery NOT confirmed. `worker_reuse` = resumed (unchanged meaning). `sendmessage_failed` now = error only (queued acks are not failures; `unknown` is its own class). Repeated tool_result lines (after resume/compaction) are deduped by tool_use_id (a session showed 23 reuses instead of 20).
+- metrics: corrections split into `continuation_count`, `new_delegations`, `messages_to_active_agents`, `corrections_evidenced` (HEURISTIC: an implementer/worker agent that was continued and whose final recorded status in state.json is PARTIAL/REWORK; at most one per agent; based on the final status, not temporal order; reviewer/auditor/scout/researcher excluded), `continuations_ambiguous` (no recorded status). `post_handoff_corrections` kept, DEPRECATED heuristic (counts continuations).
+- Session resolution (metrics, doctor cache/context, handoff, lifecycle): explicit --session (must exist) > CLAUDE_CODE_SESSION_ID > the only candidate of the project (worktrees map to the main checkout) > UNKNOWN. Never the global newest; a set-but-unmatched CLAUDE_CODE_SESSION_ID is UNKNOWN, never another session. Writers (handoff checkpoint, lifecycle snooze) accept only an explicit existing id or the env id; the single-project-candidate fallback is read-only (metrics, doctor, status). `metrics --mark` requires an existing state dir or transcript. `aar metrics` without flags no longer reports the newest session of any project. --all/--today/--week unchanged.
+- doctor context: memory/transcripts looked up under the cwd and main-checkout slugs; memory state present | observed_in_use | absent | unverifiable.
+- metrics: `<synthetic>` assistant stubs (and zero-usage messages) no longer appear as an unpriced model or turn the total cost into N/A; a real unpriced model still does.
+- Effort policy (advisory text only, +177 bytes in always-loaded policy.md/implementer description): implementer keeps Sonnet medium; high up front for risk, ambiguity or security/concurrency/data complexity, not for size alone; reviewer/auditor never lowered.
+- Docs: known limitations / future work section in docs/efficiency-engine.md.
+- statusline: all-zero current_usage with no percentage is NO DATA, not HEALTHY.
+- Context health with no usage data: `NO DATA` (statusline) / `UNKNOWN` (lifecycle) instead of HEALTHY.
+
 ## [1.3.0] - 2026-12-06
 
 Interactive UX over the existing engine. Defaults unchanged. Details: [docs/interactive-ux.md](docs/interactive-ux.md).

@@ -79,6 +79,7 @@ def render(raw, now=None):
     tok = None
     if isinstance(u, dict):
         tok = sum(int(num(u.get(k)) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+        tok = tok or None  # all zeros = no usage yet, not data (as lifecycle._tail_tokens)
     rl = d.get("rate_limits") or {}
     h5, d7 = (num((rl.get(k) or {}).get("used_percentage")) for k in ("five_hour", "seven_day"))
     tm, tw, tc = (cfg["abs_tokens"][k] for k in ("monitor", "warning", "critical"))
@@ -111,7 +112,7 @@ def render(raw, now=None):
     off = os.path.exists(os.path.join(R, "OFF"))
     # DEGRADED only from context signals: instruction FAIL (drift), compaction FAIL (summary lost the task id), handoff FAIL twice in a row (only with context evidence: a compaction or level >= WARNING).
     # Enforcement blocks (ENF) and other FAILs (scope) are not context degradation; a canary PASS never makes it healthier.
-    disp = "AAR OFF" if off else "DEGRADED" if (deg and (cmp_ >= 1 or lvl >= 2)) or (hf >= 2 and (cmp_ >= 1 or lvl >= 2)) else NAMES[lvl]
+    disp = "AAR OFF" if off else "NO DATA" if pct is None and tok is None and not ((deg or hf >= 2) and cmp_ >= 1) else "DEGRADED" if (deg and (cmp_ >= 1 or lvl >= 2)) or (hf >= 2 and (cmp_ >= 1 or lvl >= 2)) else NAMES[lvl]
     head = model + (f"·{eff}" if eff else "")
     ctx = "CTX N/A" if pct is None else f"CTX {int(pct)}%" + (f" {tok // 1000}k" if tok is not None else "")
     line = f"{head} | {ctx} | {disp}"

@@ -7,7 +7,7 @@ Brief: objective, scope, criteria, constraints and what you already verified as 
 
 After the handoff you evaluate; you do not touch its code (not via python/Bash/MCP either). If something is missing, send the findings to the same agent with SendMessage(agent id) and revalidate; a new agent only if the original ended degraded or cannot be resumed. Independent review (`aar:reviewer`, or `aar:auditor` if critical) by another agent when there is non-trivial logic, risk, or the project asks for it.
 
-Models (`model`; `effort` only if different): scout Haiku low · worker Haiku medium · researcher Haiku medium · implementer Sonnet medium · reviewer Sonnet high · auditor Opus high. Escalate on evidence, max 2 distinct retries.
+Models (`model`; `effort` only if different): scout Haiku low · worker Haiku medium · researcher Haiku medium · implementer Sonnet medium · reviewer Sonnet high · auditor Opus high. Escalate on evidence, max 2 distinct retries; raise implementer effort above its default (up front if clear) only for risk, ambiguity or security/data complexity, not size; never lower reviewer/auditor.
 
 Tools: `aar q MODE ...` (budgeted search).
 

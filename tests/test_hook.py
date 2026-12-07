@@ -476,6 +476,71 @@ class T(unittest.TestCase):
         self.assertEqual(self.pre("/tmp/claude-%d/other/a.py" % UID, scratchpad_dir=sp)["permissionDecision"], "deny")
         self.assertEqual(self.bash("echo x > /tmp/claude-%d/other/a.py" % UID)["permissionDecision"], "deny")  # no field: no exemption
 
+    def test_cd_prefix_resolves_relative_targets(self):
+        """`cd DIR && write REL`: REL is judged against DIR (literal, && only); anything else keeps the session cwd (v1.3.0 behaviour)."""
+        T = os.path.realpath(tempfile.mkdtemp())
+        P, S = os.path.join(T, "proj"), os.path.join(T, "s", "1", "scratchpad")
+        os.makedirs(os.path.join(P, "sub")), os.makedirs(os.path.join(S, "prs"))
+        os.symlink(P, os.path.join(S, "link"))
+        os.symlink(os.path.join(S, "prs"), os.path.join(P, "lnk"))
+        self.cwd = P
+        self.install()
+        rel = os.path.relpath(P, S)
+
+        def dec(cmd, sp=True, sh="/bin/bash", ccs=""):
+            n = self.viol()
+            o = self.bash(cmd, env={"SHELL": sh, "CLAUDE_CODE_SHELL": ccs}, **({"scratchpad_dir": S} if sp else {}))
+            return "deny" if o and o.get("permissionDecision") == "deny" else ("advisory" if self.viol() > n else "allowed")
+        # the two real false positives (v1.3.0: advisory / deny)
+        self.assertEqual(dec("cd %s/prs && cat >> 8.md <<'EOF'\nx\nEOF" % S), "allowed")
+        self.assertEqual(dec("cd %s && cat > scan.py <<'EOF'\nx\nEOF" % S), "allowed")
+        # only bash is followed: zsh (noglob, setopt, ...) and an unknown shell keep the v1.3.0 resolution
+        for sh in ("/bin/zsh", "", "/bin/sh", "/usr/bin/fish"):
+            self.assertEqual(dec("cd %s && cat > scan.py <<'EOF'\nx\nEOF" % S, sh=sh), "deny", sh)
+            self.assertEqual(dec("cd %s && noglob c\"\"d %s && cat > a.py" % (S, P), sh=sh), "deny", sh)
+            self.assertEqual(dec("cd %s/prs && cat >> 8.md <<'EOF'\nx\nEOF" % S, sh=sh), "advisory", sh)
+        for ccs in ("/bin/zsh", "/usr/bin/fish"):  # CLAUDE_CODE_SHELL overrides SHELL for the Bash tool
+            self.assertEqual(dec("cd %s && cat > scan.py <<'EOF'\nx\nEOF" % S, ccs=ccs), "deny", ccs)
+        self.assertEqual(dec("cd %s && cat > scan.py <<'EOF'\nx\nEOF" % S, ccs="/usr/bin/bash"), "allowed")
+        # same class, v1.3.0 wrongly judged against the session cwd
+        for c in ("cd %s && cat > a.py <<-EOF\n\tx\n\tEOF", 'cd %s && cat > "a.py" <<"EOF"\nx\nEOF',
+                  "cd %s && tee -a a.py </dev/null", "cd %s && cd ./prs && cat > a.py", "cd %s/prs/.. && cat > a.py", "cd '%s' && cat > a.py"):
+            self.assertEqual(dec(c % S), "allowed", c)
+        for c in ("cd %s && echo hi && cat > a.py", "cd %s && printf x > b.py", "cd %s && true && pwd && cat > a.py", "cd %s && test -d prs && cat > a.py"):
+            self.assertEqual(dec(c % S), "allowed", c)  # the safe builtins do not change the cwd
+        self.assertEqual(dec("cd %s && cat > %s/b.py" % (S, S)), "allowed")  # absolute target inside scratch
+        # fail closed / unchanged vs v1.3.0
+        for c in ("cd $D && cat > a.py", 'cd "$(x)" && cat > a.py', "cd `x` && cat > a.py", "cd %s; cat > a.py" % S, "cd %s || cat > a.py" % S,
+                  "cd %s && cd .. && cat > a.py" % S, "cd %s && cat > %s/a.py" % (S, rel), "cd %s/link && cat > a.py" % S,
+                  "cd %s && cat > link/a.py" % S, "cd %s && cat > %s/a.py" % (S, P), "(cd %s && cat > a.py)" % S, "{ cd %s && cat > a.py; }" % S,
+                  "cd %s && echo x | tee -a a.py" % S, "cd %s && cat >| a.py" % S,  # SEG splits at the `|` of `>|`: fail closed
+                   "cd %s && echo x > b.txt\ncat > a.py" % S, "cd %s && sleep 1 & cat > a.py" % S,
+                  "cd %s && echo 1; cat > a.py" % S, "echo x > b.txt && cd %s && cat > a.py" % S, "cd %s && cd %s && cat > a.py" % (S, P),
+                  "cd %s && echo hi > b.txt && cd %s && cat > a.py" % (S, P), "cd %s && (cd %s; cat > a.py)" % (S, P),
+                  "cd /nonexistent && cat > a.py", "cd %s && cat > ../../../proj/a.py" % S, "cd -P %s && cat > a.py" % S, "cd - && cat > a.py", "cd && cat > a.py",
+                  "cd %s/* && cat > a.py" % S, "cd %s/pr? && cat > a.py" % S, "cd %s > /dev/null && cat > a.py" % S, "cd %s && cat > $X/a.py" % S,
+                  "cd %s/sub && cat > a.py" % P, "cd %s && cat > a.py" % T, "cd ~ && cat > a.py", "CDPATH=/ cd %s && cat > a.py" % S,
+                  # review H1: a later cd the hook cannot see as a word (quote removal, escape, variable, assignment, prefix, eval/-c)
+                  'cd %s && c""d %s && cat > a.py' % (S, P), "cd %s && c\\d %s && cat > a.py" % (S, P), "cd %s && 'cd' %s && cat > a.py" % (S, P),
+                  "x=cd; cd %s && $x %s && cat > a.py" % (S, P), "cd %s && x=c && $x %s && cat > a.py" % (S, P), "cd %s && env c\"\"d %s && cat > a.py" % (S, P),
+                  "cd %s && eval 'c\"\"d %s' && cat > a.py" % (S, P), "cd %s && bash -c 'c\"\"d %s' && cat > a.py" % (S, P),
+                  # review (re-review): only builtins/keywords can change the cwd; a later one hides a cd (trap, mapfile -C, ...)
+                  "cd %s && trap 'c\"\"d %s' DEBUG && cat > a.py" % (S, P), "cd %s && mapfile -C 'c\"\"d %s' -c1 x </dev/null && cat > a.py" % (S, P),
+                  "cd %s && alias z=1 && cat > a.py" % S, "cd %s && enable -n cd && cat > a.py" % S, "cd %s && function f { c\"\"d %s\n} && cat > a.py" % (S, P),
+                  "cd %s && select x in a && cat > a.py" % S, "cd %s && coproc c\"\"d %s && cat > a.py" % (S, P), "cd %s && hash -r && cat > a.py" % S,
+                  "cd %s && complete -C 'c\"\"d %s' x && cat > a.py" % (S, P), "cd %s && set -x && cat > a.py" % S, "cd %s && read x && cat > a.py" % S,
+                  # review H2: bash cd is logical, realpath physical (symlink either side of `..`)
+                  "cd %s/lnk/.. && cat > a.py" % P, "cd %s/lnk && cd .. && cat > a.py" % P, "cd %s/prs/../.. && cat > a.py" % S,
+                  # review L1: a bare relative DIR may be found through CDPATH
+                  "cd prs && cat > a.py", "cd %s && cd prs && cat > a.py" % S):
+            self.assertEqual(dec(c), "deny", c)
+        self.assertEqual(dec("cd %s && cat > a.py" % S, sp=False), "deny")  # resolving into scratch authorizes nothing by itself
+        # non-code: judged on the resolved path, same decision as v1.3.0 where the cwd-relative path was also not exempt
+        for c in ("cd /nonexistent && cat > a.txt", "cd %s/sub && cat > a.txt" % P, "cd %s/link && cat > a.txt" % S, "cd %s && cat > link/a.txt" % S,
+                  "cd %s && cat > ../../../proj/a.txt" % S, "cd %s; cat > a.txt" % S, "cd $D && cat > a.txt", "cd %s && cp x.txt link/y.txt" % S):
+            self.assertEqual(dec(c), "advisory", c)
+        self.assertEqual(dec("cd %s && cat > a.txt" % S, sp=False), "allowed")  # under /tmp: the existing temp exemption, on the right path
+
     def test_handoff_plugin_prefix(self):
         self.stop("aar:reviewer", "status: PASS")
         self.assertEqual(self.check("handoff"), "PASS")

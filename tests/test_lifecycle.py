@@ -1,4 +1,5 @@
 import json, os, subprocess, sys, tempfile, time, unittest
+os.environ.pop("CLAUDE_CODE_SESSION_ID", None)  # the suite must not depend on the host session
 
 import warnings
 import test_hook as _th
@@ -104,7 +105,7 @@ class Pure(unittest.TestCase):
 
     def test_no_data_silent_no_crash(self):
         d = self.ev(pct=None, tokens=None)
-        self.assertEqual((d["state"], d["notify"]), ("HEALTHY", False))
+        self.assertEqual((d["state"], d["notify"]), ("UNKNOWN", False))  # no usage data is not health
         with tempfile.TemporaryDirectory() as t:
             s = L.signals(t, {"transcript_path": "/nonexistent"}, {}, CFG)
             self.assertIsNone(s["tokens"])
@@ -202,7 +203,7 @@ class Cli(unittest.TestCase):
         json.dump({"pct": 20, "tokens": 1000}, open(os.path.join(sd, "ctx.json"), "w"))
         json.dump({"checks": {"handoff": {"status": "FORMAT", "ts": now, "detail": "x (format)"}, "recall": {"status": "PASS", "ts": now},
                               "scope": {"status": "NOT_CHECKED", "ts": now}}}, open(os.path.join(sd, "canary.json"), "w"))
-        env = {**os.environ, "AAR_HOME": r, "CLAUDE_CONFIG_DIR": r}
+        env = {**os.environ, "AAR_HOME": r, "CLAUDE_CONFIG_DIR": r, "CLAUDE_CODE_SESSION_ID": "s1"}
         run = lambda *a: subprocess.run([sys.executable, os.path.join(RT, "aar.py"), "ux", "lifecycle", *a], capture_output=True, text=True, env=env)
         p = run("status", "--json")
         if p.returncode != 0 and "not available" in p.stderr:

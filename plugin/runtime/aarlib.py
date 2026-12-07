@@ -2,6 +2,8 @@
 import glob
 import json
 import os
+import re
+import subprocess
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +34,58 @@ def aar_home():
 
 def valid_sid(sid):
     return bool(sid) and not any(c in sid for c in "/\\\0") and not sid.startswith(".")
+
+
+def slug(cwd):
+    """Claude Code's project dir name for a cwd."""
+    return re.sub(r"[^A-Za-z0-9]", "-", cwd)
+
+
+def main_checkout(cwd):
+    """Main checkout of the repo containing cwd (a worktree maps to it via --git-common-dir); cwd itself if not a repo."""
+    cwd = os.path.abspath(cwd)
+    for flags in (["--path-format=absolute"], []):  # the flag needs git >= 2.31; without it a relative result is joined with cwd
+        try:
+            r = subprocess.run(["git", "-C", cwd, "rev-parse", *flags, "--git-common-dir"], capture_output=True, text=True, timeout=3)
+            g = r.stdout.strip()
+            if r.returncode == 0 and g:
+                g = os.path.normpath(os.path.join(cwd, g))
+                return os.path.dirname(g) if os.path.basename(g) == ".git" else cwd
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return cwd
+
+
+def project_dirs(root, cwd):
+    """Existing transcript dirs for cwd and its main checkout (memory lives in the same slug dir)."""
+    out = []
+    for c in (cwd, main_checkout(cwd)):
+        for x in (c, os.path.realpath(c)):
+            d = os.path.join(root, slug(x))
+            if os.path.isdir(d) and d not in out:
+                out.append(d)
+    return out
+
+
+def resolve_session(explicit, exists, cands, write=False):
+    """Unified session resolution. exists(sid)->bool; cands()->list of plausible sids for this project/workspace.
+    Order: explicit id (must exist) > CLAUDE_CODE_SESSION_ID (must exist; set but unmatched = unresolved) > the only candidate (read-only ops: write=True skips it) > unresolved. Never 'newest wins'.
+    -> {"sid": str|None, "source": explicit|env|project|unknown, "candidates": [...], "reason": str}"""
+    if explicit:
+        ok = bool(re.fullmatch(r"[\w-]{1,64}", explicit)) and exists(explicit)
+        return {"sid": explicit if ok else None, "source": "explicit", "candidates": [], "reason": "" if ok else "--session: malformed or unknown session id"}
+    env = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if re.fullmatch(r"[\w-]{1,64}", env):
+        if exists(env):
+            return {"sid": env, "source": "env", "candidates": [], "reason": ""}
+        return {"sid": None, "source": "unknown", "candidates": [], "reason": "CLAUDE_CODE_SESSION_ID has no matching session; pass --session ID"}
+    c = sorted(set(cands()))
+    if write and c:
+        return {"sid": None, "source": "unknown", "candidates": c[:5], "reason": "writing needs --session ID or CLAUDE_CODE_SESSION_ID (%d plausible sessions, none chosen by guess)" % len(c)}
+    if len(c) == 1:
+        return {"sid": c[0], "source": "project", "candidates": c, "reason": ""}
+    return {"sid": None, "source": "unknown", "candidates": c[:5],
+            "reason": "ambiguous: %d plausible sessions; pass --session ID" % len(c) if c else "no session found for this project; pass --session ID"}
 
 
 # ---- atomic writes / reads ----

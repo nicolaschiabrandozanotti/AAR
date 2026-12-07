@@ -38,8 +38,32 @@ def has_hooks(ip):
     return False
 
 
-def slug(cwd):
-    return re.sub(r"[^A-Za-z0-9]", "-", cwd)
+slug = A.slug
+
+
+def session_for(cwd, sid=None):
+    """(transcript path|None, resolution info) via the shared resolver; cwd and its main checkout (worktrees) are searched."""
+    root = M.projects_dir()
+    by = lambda x: glob.glob(os.path.join(root, "*", x + ".jsonl"))
+    cands = lambda: [os.path.basename(p)[:-6] for d in A.project_dirs(root, cwd) for p in glob.glob(os.path.join(d, "*.jsonl"))]
+    r = A.resolve_session(sid, lambda x: bool(by(x)), cands)
+    return (by(r["sid"])[0] if r["sid"] else None), r
+
+
+def memory_state(cwd, session_path):
+    """present (MEMORY.md exists) | observed_in_use (the session transcript references the memory dir) | absent | unverifiable.
+    Looked up under the cwd slug and the main-checkout slug: only memory/transcript dirs are shared, not the rest of the config."""
+    root = M.projects_dir()
+    if not os.path.isdir(root):
+        return {"state": "unverifiable", "path": None, "bytes": None}
+    mems = [os.path.join(root, slug(c), "memory") for c in dict.fromkeys((cwd, os.path.realpath(cwd), A.main_checkout(cwd), os.path.realpath(A.main_checkout(cwd))))]
+    found = next((m for m in mems if os.path.isfile(os.path.join(m, "MEMORY.md"))), None)
+    seen = False
+    if session_path:
+        txt = read(session_path) or ""
+        seen = any(m + os.sep in txt or m + '/' in txt for m in mems)
+    m = found or mems[-1]
+    return {"state": "observed_in_use" if seen else "present" if found else "absent", "path": os.path.join(m, "MEMORY.md"), "bytes": size(os.path.join(m, "MEMORY.md"))}
 
 
 def read(path):
@@ -176,9 +200,8 @@ def mcp_servers(cwd, cfg):
 
 def usage(cwd, cfg, days):
     """Tool/skill/agent/command names seen in this cwd's transcripts of the last `days` days."""
-    pd = os.path.join(M.projects_dir() if os.environ.get("AAR_PROJECTS") else os.path.join(cfg, "projects"), slug(cwd))
     lim = time.time() - days * 86400
-    files = [p for p in glob.glob(os.path.join(pd, "*.jsonl")) if (os.path.getmtime(p) >= lim)]
+    files = [p for pd in A.project_dirs(M.projects_dir(), cwd) for p in glob.glob(os.path.join(pd, "*.jsonl")) if (os.path.getmtime(p) >= lim)]
     u = {"tools": {}, "skills": set(), "agents": set(), "commands": set(), "transcripts": len(files)}
     for p in files:
         for d in M.lines(p):
@@ -244,9 +267,9 @@ def context_report(cwd, days=14):
         sug.append("plugin %s unused in the last %d days: consider enabledPlugins false in <project>/.claude/settings.json (diagnostic only, not applied)" % (n, days))
     if enough and (us["skills"] > 5 or any(p["disable_model_invocation"] == 0 and p["skills"] > 10 for p in plugins)):
         sug.append("many skills load their descriptions at startup: skillOverrides (user skills) or disable-model-invocation for rarely used ones may reduce it")
-    newest = sorted(glob.glob(os.path.join(os.path.join(cfg, "projects") if not os.environ.get("AAR_PROJECTS") else M.projects_dir(), slug(cwd), "*.jsonl")), key=os.path.getmtime, reverse=True)
+    sp, sres = session_for(cwd)
     obs = None
-    for p in newest[:1]:
+    for p in [sp] if sp else ():
         m = [r for r in thread_rows(p) if not r["side"]]
         if m:
             obs = {"transcript": os.path.basename(p), "tokens": prompt_tokens(m[0]["u"]), "label": "MEASURED"}
@@ -256,8 +279,8 @@ def context_report(cwd, days=14):
     aar_scan = scan_dir(os.path.dirname(HERE))
     path_tools = {t: (is_ast_grep(t) if t in ("ast-grep", "sg") else bool(shutil.which(t))) for t in ("rg", "fd", "fdfind", "ast-grep", "sg", "ctags", "jq", "git")}
     return {
-        "cwd": cwd, "claude_md": mds, "memory": {"path": os.path.join(cfg, "projects", slug(cwd), "memory", "MEMORY.md"),
-                                                 "bytes": size(os.path.join(cfg, "projects", slug(cwd), "memory", "MEMORY.md"))},
+        "cwd": cwd, "claude_md": mds, "memory": memory_state(cwd, sp),
+        "session": {k: sres[k] for k in ("sid", "source", "reason")},
         "plugins": [{k: v for k, v in p.items() if k != "_names"} for p in plugins],
         "user_skills": {k: us[k] for k in ("skills", "agents", "commands", "description_chars", "disable_model_invocation")} | {"count": us["skills"]},
         "project_skills": {k: ps[k] for k in ("skills", "agents", "commands", "description_chars", "disable_model_invocation")} | {"count": ps["skills"]},
@@ -276,7 +299,8 @@ def fmt_context(r):
     o = ["AAR startup-context audit for %s (paths, sizes, counts only)" % r["cwd"]]
     for f in r["claude_md"]:
         o.append("CLAUDE.md %s: %d bytes (~%d tokens [ESTIMATE]) imports=%d" % (f["path"], f["bytes"], f["tokens_est"], len(f["imports"])))
-    o.append("auto memory MEMORY.md: %s" % ("%d bytes" % r["memory"]["bytes"] if r["memory"]["bytes"] is not None else "absent"))
+    o.append("session: %s (%s)%s" % (r["session"]["sid"] or "UNKNOWN", r["session"]["source"], " " + r["session"]["reason"] if r["session"]["reason"] else ""))
+    o.append("auto memory MEMORY.md: %s%s" % (r["memory"]["state"], " (%d bytes)" % r["memory"]["bytes"] if r["memory"]["bytes"] is not None else ""))
     for p in r["plugins"]:
         o.append("plugin %s: skills=%d agents=%d commands=%d description_chars=%d (cap %d/skill) disable-model-invocation=%d%s" % (
             p["name"], p["skills"], p["agents"], p["commands"], p["description_chars"], SKILL_CAP, p["disable_model_invocation"], "" if p["installed"] else " (not installed)"))
@@ -288,7 +312,7 @@ def fmt_context(r):
     a = r["aar"]
     o.append("AAR share: policy.md %d bytes + mode %s %s bytes + plugin descriptions %d chars" % (a["policy_bytes"], a["orchestrator_mode"], a["mode_bytes"], a["description_chars"]))
     ob = r["observed_startup"]
-    o.append("observed startup: %s" % ("%d tokens [MEASURED] (first main-thread request of the newest transcript)" % ob["tokens"] if ob else "N/A (no transcript)"))
+    o.append("observed startup: %s" % ("%d tokens [MEASURED] (first main-thread request of the resolved session transcript)" % ob["tokens"] if ob else "N/A (no transcript)"))
     pr = r["pruning"]
     tag = "[DERIVED]" if pr["sample_sufficient"] else "insufficient sample (%d sessions) [INFERRED]" % pr["transcripts"]
     o.append("usage over %d days (%d transcripts): plugins never used=%s | MCP never called=%s %s" % (pr["days"], pr["transcripts"], pr["plugins_never_used"] or "none", pr["mcp_never_called"] or "none", tag))
@@ -490,14 +514,7 @@ def fmt_startup(r):
 
 
 def find_startup_transcript(cwd, sid=None):
-    cfg = A.config_dir()
-    root = M.projects_dir()
-    dirs = [os.path.join(root, slug(os.path.abspath(cwd)))]
-    pat = (sid + ".jsonl") if sid else "*.jsonl"
-    files = [p for d in dirs for p in glob.glob(os.path.join(d, pat))]
-    if not files and sid:
-        files = glob.glob(os.path.join(root, "*", sid + ".jsonl"))
-    return max(files, key=os.path.getmtime) if files else None
+    return session_for(os.path.abspath(cwd), sid)[0]
 
 
 # ---- cache ----
@@ -588,10 +605,9 @@ def analyze_thread(name, rows):
 
 
 def find_session(sid=None):
-    files = glob.glob(os.path.join(M.projects_dir(), "*", "*.jsonl"))
-    if sid:
-        files = [p for p in files if os.path.basename(p) == sid + ".jsonl"]
-    return max(files, key=os.path.getmtime) if files else None
+    p, r = session_for(os.getcwd(), sid)
+    print("session=%s source=%s%s" % (r["sid"] or "UNKNOWN", r["source"], " " + r["reason"] if r["reason"] else ""), file=sys.stderr)
+    return p
 
 
 def cache_report(sid=None):

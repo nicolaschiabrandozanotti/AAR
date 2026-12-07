@@ -8,7 +8,7 @@ import time
 import aarlib as A
 
 STATES = ("HEALTHY", "MONITOR", "WARNING", "CRITICAL", "EXHAUSTED")
-RANK = {"HEALTHY": 0, "MONITOR": 1, "WARNING": 2, "DEGRADED": 3, "CRITICAL": 3, "EXHAUSTED": 4}
+RANK = {"UNKNOWN": 0, "HEALTHY": 0, "MONITOR": 1, "WARNING": 2, "DEGRADED": 3, "CRITICAL": 3, "EXHAUSTED": 4}
 DEF = {"cooldown_turns": 6, "cooldown_minutes": 20, "snooze_minutes": 30, "growth_window": 5}
 ACTIVE_TTL = 1800  # same as the hook: a crashed agent leaves no SubagentStop
 TAIL = 65536
@@ -122,6 +122,9 @@ def evaluate(sig, cfg):
     if bad:
         reasons.append("canary degraded: " + ",".join(bad) + ("" if deg else " (context not implicated)"))
     state = STATES[lvl]
+    if lvl == 0 and sig.get("pct") is None and sig.get("tokens") is None:  # no usage data is not health
+        state = "UNKNOWN"
+        reasons.append("no context usage data")
     if lvl < 4 and deg:
         state = "DEGRADED"
     elif bad and lvl == 0:
@@ -200,11 +203,11 @@ def render(dec, sig, lang="en"):
         f"Remind me later = `aar ux lifecycle snooze{' --session ' + sig['session'] if sig.get('session') else ''}`."])
 
 
-def _session(R):
+def _session(R, write=False):
     import handoff
     import learn
     cwd = os.path.realpath(os.getcwd())
-    return handoff.newest_session(R, cwd, learn.project_root(cwd))
+    return A.resolve_session(None, lambda x: os.path.isdir(os.path.join(R, "state", x)), lambda: [n for _, n in handoff.candidates(R, cwd, learn.project_root(cwd))], write)
 
 
 def status(R, sid, now=None):
@@ -254,13 +257,21 @@ def main(argv):
             return 2
         sid = want
     else:
-        sid = _session(R)
+        res = _session(R, write=sub == "snooze")
+        sid = res["sid"]
+        if not sid and res["candidates"]:
+            print("%s (candidates: %s)" % (res["reason"], ", ".join(res["candidates"])), file=sys.stderr)
+            if sub == "status" and "--json" in a:
+                print(json.dumps({"available": False, "reason": res["reason"], "candidates": res["candidates"]}))
+                return 0
+            return 1
     if not sid:
         if sub == "status" and "--json" in a:
             print(json.dumps({"available": False, "reason": "no AAR session found for this workspace"}))
             return 0
         print("no AAR session found for this workspace", file=sys.stderr)
         return 1
+    print("session=%s" % sid, file=sys.stderr)
     if sub == "status":
         s = status(R, sid)
         if "--json" in a:

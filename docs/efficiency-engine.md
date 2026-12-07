@@ -127,3 +127,11 @@ Licences and mechanisms were checked on the repository pages on 2026-12-06; last
 | cache-cold notice | GO (tests) | none yet | on |
 | Bash output filter | GO (tests) | none; literature mixed-to-negative on total cost | **off** |
 | micro-skills generation, model-based loop detection, TOON, RepoMap/indexes | — | — | not shipped |
+
+## Known limitations / future work (observed, not addressed in 1.3.1)
+
+- Resumed implementers kept growing: contexts of 300–366k tokens were observed.
+- Cold-cache resumes (about 11 in one session) pay a cache rewrite; `aar doctor cache` reports them.
+- `aar q` is barely used by subagents (8 calls against about 1.8k Bash/Grep calls in one session).
+- Agent renewal by marginal cost (replace a long-lived agent instead of resuming it) is not implemented.
+- API-equivalent cost is not subscription quota: only end-of-session rate-limit snapshots exist, so cost figures are list-price estimates.

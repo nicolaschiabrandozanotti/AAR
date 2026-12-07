@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Implements features, bugfixes, tests and refactors with validation. Default Sonnet medium; pass effort high for complex work, hard debugging or large refactors.
+description: Implements features, bugfixes, tests and refactors with validation. Default Sonnet medium; effort high only for risk, ambiguity, technical complexity or failure evidence, not size.
 tools: Read, Grep, Glob, Edit, Write, Bash, Agent(aar:scout)
 model: sonnet
 effort: medium

@@ -1,4 +1,5 @@
 import json, os, subprocess, sys, tempfile, time, unittest
+os.environ.pop("CLAUDE_CODE_SESSION_ID", None)  # the suite must not depend on the host session
 
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plugin", "runtime", "handoff.py")
 sys.path.insert(0, os.path.dirname(H))
@@ -15,7 +16,7 @@ class T(unittest.TestCase):
         g("init", "-q"), g("config", "user.email", "t@t"), g("config", "user.name", "t")
         open(os.path.join(self.repo, "a.txt"), "w").write("x")
         g("add", "."), g("commit", "-qm", "i")
-        self.env = {**os.environ, "AAR_HOME": self.r, "CLAUDE_CONFIG_DIR": self.cfg}
+        self.env = {**os.environ, "AAR_HOME": self.r, "CLAUDE_CONFIG_DIR": self.cfg, "CLAUDE_CODE_SESSION_ID": SID}  # writers need the env/explicit session
         self.sd = os.path.join(self.r, "state", SID)
         os.makedirs(self.sd)
 
@@ -125,6 +126,7 @@ class T(unittest.TestCase):
         j = json.loads(self.run_h("--json", "-o", out).stdout)
         self.assertFalse(j["verified"]); self.assertTrue(any("not auto-discoverable" in w for w in j["warnings"]))
         os.remove(os.path.join(self.sd, "state.json"))  # no session of this workspace: fallback file
+        self.env = {k: v for k, v in self.env.items() if k != "CLAUDE_CODE_SESSION_ID"}
         j = json.loads(self.run_h("--json").stdout)
         self.assertFalse(j["verified"]); self.assertIn("handoff", j["checkpoint"])
 
